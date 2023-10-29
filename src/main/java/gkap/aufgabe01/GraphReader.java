@@ -3,7 +3,7 @@ package gkap.aufgabe01;
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
-import org.graphstream.graph.implementations.AbstractGraph;
+import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 
 import java.io.File;
@@ -13,7 +13,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reader for .grph files that follow the format:
+ * Reader for .grph files that follow the following format:
  * ("#directed:",name) | ("#undirected:",name) ;
  * node1[":"attr1],[{" "}"-"{" "}node2,[":"attr2],[" "{" "}"("edge")"],["::"weight]],{" "}";";
  */
@@ -35,6 +35,7 @@ public class GraphReader {
     private static final int EDGE_NAME = 9;
     private static final int EDGE_WEIGHT = 11;
 
+    private static final int ATTR_DEFAULT = 0;
     private static final String ATTRIBUTE = "attribute";
     private static final String WEIGHT = "weight";
     private static final String LABEL = "ui.label";
@@ -59,7 +60,7 @@ public class GraphReader {
      */
     public Graph readGraphFromFile(String filepath) {
         Matcher graphMatcher;
-        AbstractGraph graph = null;
+        Graph graph = null;
         boolean directed = false;
 
         File file = new File(filepath);
@@ -71,27 +72,28 @@ public class GraphReader {
                 String header = scanner.next();
                 graphMatcher = headerPattern.matcher(header);
                 if (graphMatcher.matches()) {
-                    graph = new MultiGraph(graphMatcher.group(GRAPH_NAME));
-                    if (graphMatcher.group(DIRACTION).equals("directed")) directed = true;
+                    if (graphMatcher.group(DIRACTION).equals("directed")) {
+                        graph = new MultiGraph(graphMatcher.group(GRAPH_NAME)); //for inverse edges
+                        directed = true;
+                    } else {
+                        graph = new DefaultGraph(graphMatcher.group(GRAPH_NAME));
+                    }
                 }
             } else {
                 System.out.println("Reading Graph file failed. Check format or file encoding (UTF-8 only).");
                 return null;
             }
-
             /* read lines */
             while (graph != null && scanner.hasNext()) {
                 String line = scanner.next();
                 graphMatcher = nodesPattern.matcher(line);
                 if (graphMatcher.matches()) {
-                    addToGraph(graph, graphMatcher, directed);
+                    processGraphLine(graph, graphMatcher, directed);
                 }
             }
-
         } catch (IOException e) {
             System.out.println("Problems with File. Check filepath.");
         }
-
         return graph;
     }
 
@@ -102,7 +104,7 @@ public class GraphReader {
      * @param matcher matcher that matched data
      * @param directed whether the graph is directed or not
      */
-    private void addToGraph(AbstractGraph graph, Matcher matcher, boolean directed) {
+    private void processGraphLine(Graph graph, Matcher matcher, boolean directed) {
         String node1 = matcher.group(NODE_START);
         String node1Attr = matcher.group(NODE_START_ATTR);
         String node2 = matcher.group(NODE_END);
@@ -129,12 +131,11 @@ public class GraphReader {
         Node node = graph.getNode(name);
 
         if (node == null) {
-            int attributeValue = attribute == null ? 0 : Integer.parseInt(attribute); //assign default value if null
+            int attributeValue = attribute == null ? ATTR_DEFAULT : Integer.parseInt(attribute); //assign default value if null
             node = graph.addNode(name);
             node.setAttribute(ATTRIBUTE, attributeValue);
             node.setAttribute(LABEL, name); //for visual only
         }
-
         return node;
     }
 
@@ -145,11 +146,11 @@ public class GraphReader {
      * @param startNode edge's starting node
      * @param endNode edge's end node
      * @param edge edge name
-     * @param edgeWeight edge weight value
+     * @param edgeWeight edge weight string
      * @param directed whether edge is directed or not.
      */
     private void addEdge(Graph graph, Node startNode, Node endNode, String edge, String edgeWeight, boolean directed) {
-        int edgeWeightValue = edgeWeight == null ? 0 : Integer.parseInt(edgeWeight);
+        int edgeWeightValue = edgeWeight == null ? ATTR_DEFAULT : Integer.parseInt(edgeWeight);
         String edgeName = edge == null || graph.getEdge(edge) != null ? "edge" + idCounter++ : edge;
 
         Edge edgeInGraph;
@@ -159,14 +160,12 @@ public class GraphReader {
         } else {
             edgeInGraph = startNode.getEdgeBetween(endNode);
         }
-        if (edgeInGraph != null) {
-            if (edgeWeightValue < (int) edgeInGraph.getAttribute(WEIGHT)) {
-                edgeInGraph.setAttribute(WEIGHT, edgeWeightValue);
-            }
-        } else {
+
+        if (edgeInGraph == null || edgeWeightValue < (int) edgeInGraph.getAttribute(WEIGHT)) { //keep smallest weight edge
+            graph.removeEdge(edgeInGraph); //remove old edge if present
             Edge newEdge = graph.addEdge(edgeName, startNode, endNode, directed);
             newEdge.setAttribute(WEIGHT, edgeWeightValue);
-            newEdge.setAttribute(LABEL, edgeName + ":" + edgeWeightValue);
+            newEdge.setAttribute(LABEL, edgeName + ":" + edgeWeightValue); //for visual only
         }
     }
 
