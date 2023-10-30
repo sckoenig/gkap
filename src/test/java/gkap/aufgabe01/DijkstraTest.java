@@ -26,8 +26,8 @@ public class DijkstraTest {
         expectedList.add("v3");
 
         Dijkstra testDij = new Dijkstra(simpleTestGraph,"v1");
-
-        assertEquals(expectedList, testDij.getShortestPathTo(simpleTestGraph.getNode("v3")));
+        testDij.calculateShortestPaths();
+        assertEquals(expectedList, testDij.getShortestPathTo("v3"));
 
     }
 

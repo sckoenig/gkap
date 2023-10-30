@@ -9,6 +9,7 @@ import java.util.*;
 
 public class Dijkstra {
 
+    private static final String WEIGHT = "weight";
     private final Graph graph;
     private final String startNode;
     private final HashMap<String, String> predecessors;
@@ -27,10 +28,11 @@ public class Dijkstra {
     public List<String> getShortestPathTo(String targetNode){
         List<String> path = new ArrayList<>();
         String currentNode = targetNode;
-        while (!currentNode.equals(startNode)){
+        do{
             path.add(currentNode);
             currentNode = predecessors.get(currentNode);
-        }
+        }while(!currentNode.equals(startNode));
+        path.add(startNode);
         Collections.reverse(path);
         return path;
 
@@ -56,7 +58,7 @@ public class Dijkstra {
         do{
             for (Edge edge :currentNode.getLeavingEdgeSet()) {
                 String neighbor = edge.getNode1().getId();
-                int newDistance = distance.get(currentNode.getId())+Integer.parseInt(edge.getAttribute("weight"));
+                int newDistance = distance.get(currentNode.getId())+(int)edge.getAttribute(WEIGHT);
                 if(!ok.get(neighbor) && newDistance < distance.get(neighbor)){
                     distance.put(neighbor, newDistance);
                     predecessors.put(neighbor, currentNode.getId());
@@ -94,7 +96,7 @@ public class Dijkstra {
      * Checks if the given graph has negative edge costs and if attribute weight exists
      * @return true, if all edge costs are positive
      */
-    private boolean hasPositiveEdges() {
-        return graph.getEdgeSet().stream().anyMatch(e -> e.getAttribute("weight") == null || (int) e.getAttribute("weight") < 0);
+    private boolean hasNegativeEdgeWeightOrNone() {
+        return graph.getEdgeSet().stream().anyMatch(e -> e.getAttribute(WEIGHT) == null || (int) e.getAttribute(WEIGHT) < 0.);
     }
 }
