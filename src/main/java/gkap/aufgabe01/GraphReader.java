@@ -81,7 +81,7 @@ public class GraphReader {
                 }
             } else {
                 System.out.println("Reading Graph file failed. Check format or file encoding (UTF-8 only).");
-                return null;
+                return null; //TODO Format Exception
             }
             /* read lines */
             while (graph != null && scanner.hasNext()) {
