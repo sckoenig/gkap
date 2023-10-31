@@ -25,6 +25,10 @@ public class Dijkstra {
     }
 
 
+    public int getShortestPathCost(String targetNode){
+        return distance.get(targetNode);
+    }
+
     public List<String> getShortestPathTo(String targetNode){
         List<String> path = new ArrayList<>();
         String currentNode = targetNode;
@@ -65,7 +69,8 @@ public class Dijkstra {
                     unhandeledNodes.add(neighbor);
                 }
             }
-            currentNode = graph.getNode(unhandeledNodes.poll());
+            String node = unhandeledNodes.poll();
+            if (node != null) currentNode = graph.getNode(node);
             ok.put(currentNode.getId(), true);
         }while (ok.containsValue(false));
 
