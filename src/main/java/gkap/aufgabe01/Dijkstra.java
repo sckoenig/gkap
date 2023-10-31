@@ -24,7 +24,6 @@ public class Dijkstra {
         this.ok = new HashMap<>();
     }
 
-
     public int getShortestPathCost(String targetNode){
         return distance.get(targetNode);
     }
@@ -44,7 +43,7 @@ public class Dijkstra {
 
     public void calculateShortestPaths(){
         //preconditions: Kantengewichte vorhanden & nicht negativ, zusammenhängend, keine Schlaufen, startknoten muss im graphen sein
-        if (graph.getNode(startNode) == null || !isConnected() || containsLoops() || !hasPositiveEdges()){
+        if (graph.getNode(startNode) == null || !isConnected() || containsLoops() || hasNegativeEdgeWeightOrNone()){
             throw new IllegalArgumentException();
         }
 
