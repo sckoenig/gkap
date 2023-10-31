@@ -2,74 +2,13 @@ package gkap.aufgabe01;
 
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
-import org.graphstream.graph.Node;
-import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.graphstream.ui.view.Viewer;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 
-public class Utils {
+public class WriteTest {
 
-    private static final String ATTRIBUTE = "attribute";
-
-    /**
-     * Parses a given graph to the .grph format and writes it to file
-     *
-     * @param graph given graph to be parsed
-     */
-    public static void writeToFile(Graph graph) {
-        if (graph == null) throw new IllegalArgumentException();
-
-        boolean directed = graph.getEdgeSet().stream().allMatch(Edge::isDirected);
-        boolean undirected = graph.getEdgeSet().stream().noneMatch(Edge::isDirected);
-        if (!directed && !undirected) throw new IllegalArgumentException(); //gemischter Graph
-
-
-        String graphName = graph.getId();
-        StringBuilder stringBuilder = new StringBuilder();
-
-        String isDirected = directed ? "#directed" : "#undirected";
-
-        //parse GraphStream graph to .grph format
-        stringBuilder.append(isDirected + ":" + graphName + "_Out;\n");
-        graph.getEdgeSet().forEach(edge -> {
-            Node start = edge.getSourceNode();
-            Node end = edge.getTargetNode();
-            writeNode(start, stringBuilder);
-            stringBuilder.append("-");
-            writeNode(end, stringBuilder);
-
-            stringBuilder.append(" (" + edge.getId() + ")");
-
-            Integer weight = edge.getAttribute("weight");
-            if(weight!=null){
-                stringBuilder.append("::" + weight);
-            }
-            stringBuilder.append(";\n");
-
-        });
-
-        // write graph to file
-        try (FileWriter writer = new FileWriter(new File("src/main/resources/output/" + graphName + ".grph"))) {
-            writer.write(stringBuilder.toString());
-            System.out.println("Graph has been written successfully to file.");
-        } catch (IOException e) {
-            System.out.println("Something went wrong writing the file");
-        }
-    }
-
-    private static void writeNode(Node node, StringBuilder stringBuilder){
-        String attribute = node.getAttribute(ATTRIBUTE);
-        stringBuilder.append(node.getId());
-        if (attribute != null) {
-            stringBuilder.append(":");
-            stringBuilder.append(attribute);
-        }
-
-    }
 
     public static void main(String[] args) throws IOException {
         System.setProperty("org.graphstream.ui", "swing");
@@ -162,6 +101,6 @@ public class Utils {
 
         Viewer viewer = graph.display();
 
-        writeToFile(graph);
+        GraphFormat.writeToFile(graph);
     }
 }

@@ -8,7 +8,11 @@ import org.graphstream.graph.implementations.MultiGraph;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.HashSet;
 import java.util.Scanner;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -168,6 +172,80 @@ public class GraphFormat {
             Edge newEdge = graph.addEdge(edgeName, startNode, endNode, directed);
             newEdge.setAttribute(WEIGHT, edgeWeightValue);
             newEdge.setAttribute(LABEL, edgeName + ":" + edgeWeightValue); //for visual only
+        }
+    }
+
+    /**
+     * Parses a given graph to the .grph format and writes it to file
+     *
+     * @param graph given graph to be parsed
+     * @throws IOException on I/O Error
+     */
+    public static void writeToFile(Graph graph) throws IOException {
+        if (graph == null) throw new IllegalArgumentException();
+        boolean directed = graph.getEdgeSet().stream().allMatch(Edge::isDirected);
+        boolean undirected = graph.getEdgeSet().stream().noneMatch(Edge::isDirected);
+        if (!directed && !undirected) throw new IllegalArgumentException(); //gemischter Graph
+
+        String graphName = graph.getId();
+        String isDirected = directed ? "#directed" : "#undirected";
+        StringBuilder stringBuilder = new StringBuilder();
+        Set<Node> writtenNodes = new HashSet<>();
+
+        /* header */
+        stringBuilder.append(isDirected).append(":").append(graphName).append(";");
+
+        /* parse all edges */
+        graph.getEdgeSet().forEach(edge -> {
+            Node start = edge.getSourceNode();
+            Node end = edge.getTargetNode();
+            writtenNodes.add(start);
+            writtenNodes.add(end);
+
+            writeNode(start, stringBuilder);
+            stringBuilder.append("-");
+            writeNode(end, stringBuilder);
+            writeEdge(edge, stringBuilder);
+            stringBuilder.append(";\n");
+        });
+
+        /* for nodes that have no edges */
+        graph.getNodeSet().forEach(node -> {
+            if (!writtenNodes.contains(node)){
+                writeNode(node, stringBuilder);
+                stringBuilder.append(";\n");
+            }
+        });
+
+        /* write graph to file */
+        try (FileWriter writer = new FileWriter("src/main/resources/" + graphName + ".grph")) {
+            writer.write(stringBuilder.toString());
+        }
+    }
+
+    /**
+     * Appends a given node to the stringbuilder.
+     * @param node node to write
+     * @param stringBuilder stringBuilder to write to
+     */
+    private static void writeNode(Node node, StringBuilder stringBuilder){
+        stringBuilder.append(node.getId());
+        String attribute = node.getAttribute(ATTRIBUTE);
+        if (attribute != null) {
+            stringBuilder.append(":").append(attribute);
+        }
+    }
+
+    /**
+     * Appends a given edge to the stringbuilder.
+     * @param edge edge to write
+     * @param stringBuilder stringBuilder to write to
+     */
+    private static void writeEdge(Edge edge, StringBuilder stringBuilder){
+        stringBuilder.append(" (").append(edge.getId()).append(")");
+        Integer weight = edge.getAttribute(WEIGHT);
+        if (weight != null) {
+            stringBuilder.append("::").append(weight);
         }
     }
 
