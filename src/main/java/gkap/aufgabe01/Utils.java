@@ -21,9 +21,17 @@ public class Utils {
      * @param graph given graph to be parsed
      */
     public static void writeToFile(Graph graph) {
+        if (graph == null) throw new IllegalArgumentException();
+
+        boolean directed = graph.getEdgeSet().stream().allMatch(Edge::isDirected);
+        boolean undirected = graph.getEdgeSet().stream().noneMatch(Edge::isDirected);
+        if (!directed && !undirected) throw new IllegalArgumentException(); //gemischter Graph
+
+
         String graphName = graph.getId();
         StringBuilder stringBuilder = new StringBuilder();
-        String isDirected = graph.getEdge(0).isDirected() ? "#directed" : "#undirected";
+
+        String isDirected = directed ? "#directed" : "#undirected";
 
         //parse GraphStream graph to .grph format
         stringBuilder.append(isDirected + ":" + graphName + "_Out;\n");
@@ -51,6 +59,16 @@ public class Utils {
         } catch (IOException e) {
             System.out.println("Something went wrong writing the file");
         }
+    }
+
+    private static void writeNode(Node node, StringBuilder stringBuilder){
+        String attribute = node.getAttribute(ATTRIBUTE);
+        stringBuilder.append(node.getId());
+        if (attribute != null) {
+            stringBuilder.append(":");
+            stringBuilder.append(attribute);
+        }
+
     }
 
     public static void main(String[] args) throws IOException {
