@@ -19,7 +19,7 @@ public class Dijkstra {
     public Dijkstra(Graph graph, String startNode) {
         this.graph = graph;
         this.startNode = startNode;
-        this.predecessors = new HashMap<>(Map.of(startNode, startNode));
+        this.predecessors = new HashMap<>(Map.of(startNode, startNode)); // statt nodenamen könnte man nach der node_id gehen
         this.distance = new HashMap<>(Map.of(startNode, 0));
         this.ok = new HashMap<>();
     }
@@ -31,11 +31,11 @@ public class Dijkstra {
     public List<String> getShortestPathTo(String targetNode){
         List<String> path = new ArrayList<>();
         String currentNode = targetNode;
-        do{
-            path.add(currentNode);
+        path.add(currentNode);
+        while(!currentNode.equals(startNode)){
             currentNode = predecessors.get(currentNode);
-        }while(!currentNode.equals(startNode));
-        path.add(startNode);
+            path.add(currentNode);
+        }
         Collections.reverse(path);
         return path;
 
@@ -55,6 +55,7 @@ public class Dijkstra {
         PriorityQueue<String> unhandeledNodes = new PriorityQueue<>((o1, o2) -> distance.get(o1).compareTo(distance.get(o2)));
 
         Node currentNode = graph.getNode(startNode);
+        this.predecessors.put(startNode,startNode); // FG:2023-11-02: Wir hatten dem Startknoten keinenVorgänger mitgeteilt.
         this.ok.put(startNode, true);
         this.distance.put(startNode, 0);
 
