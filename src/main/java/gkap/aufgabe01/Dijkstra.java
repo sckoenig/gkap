@@ -1,11 +1,12 @@
 package gkap.aufgabe01;
 
-import org.graphstream.algorithm.ConnectedComponents;
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
 
 import java.util.*;
+
+import static gkap.aufgabe01.GraphUtils.*;
 
 public class Dijkstra {
 
@@ -43,7 +44,7 @@ public class Dijkstra {
 
     public void calculateShortestPaths(){
         //preconditions: Kantengewichte vorhanden & nicht negativ, zusammenhängend, keine Schlaufen, startknoten muss im graphen sein
-        if (graph.getNode(startNode) == null || !isConnected() || containsLoops() || hasNegativeEdgeWeightOrNone()){
+        if (graph.getNode(startNode) == null || !isConnected(graph) || containsLoops(graph) || hasNegativeEdgeWeightOrNone(graph)){
             throw new IllegalArgumentException();
         }
 
@@ -55,7 +56,6 @@ public class Dijkstra {
         PriorityQueue<String> unhandeledNodes = new PriorityQueue<>((o1, o2) -> distance.get(o1).compareTo(distance.get(o2)));
 
         Node currentNode = graph.getNode(startNode);
-        this.predecessors.put(startNode,startNode); // FG:2023-11-02: Wir hatten dem Startknoten keinenVorgänger mitgeteilt.
         this.ok.put(startNode, true);
         this.distance.put(startNode, 0);
 
@@ -76,32 +76,4 @@ public class Dijkstra {
 
     }
 
-    /**
-     * Checks if there is more than one connected component in the graph.
-     * @return true, if only one component, false otherwise
-     */
-    private boolean isConnected(){
-        ConnectedComponents cc = new ConnectedComponents(); //Algorithm that computes connected components for a given graph
-        cc.init(this.graph);
-        cc.compute();
-        return cc.getConnectedComponentsCount() == 1;
-    }
-
-    /**
-     * Checks, if the given graph contains loop.
-     * @return true, if loops are found.
-     */
-    private boolean containsLoops(){
-        // Streams all edges and compares the source and target node. if they are equals, a loop is found. if number of found loops is greater 0, return true.
-        return graph.getEdgeSet().stream().anyMatch(e -> e.getSourceNode().getId().equals(e.getTargetNode().getId()));
-
-    }
-
-    /**
-     * Checks if the given graph has negative edge costs and if attribute weight exists
-     * @return true, if all edge costs are positive
-     */
-    private boolean hasNegativeEdgeWeightOrNone() {
-        return graph.getEdgeSet().stream().anyMatch(e -> e.getAttribute(WEIGHT) == null || (int) e.getAttribute(WEIGHT) < 0.);
-    }
 }

@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class EinlesenTests {
+public class GraphFormatTests {
 
     /**
      * Format richtig ohne optionale Daten
