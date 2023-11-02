@@ -33,6 +33,7 @@ public class Main {
         gkap.aufgabe01.Dijkstra d = new gkap.aufgabe01.Dijkstra(graph, "v1");
         d.calculateShortestPaths();
         System.out.println(d.getShortestPathTo("v3"));
+        System.out.println(d.getShortestPathCost("v3"));
     }
 
 }
