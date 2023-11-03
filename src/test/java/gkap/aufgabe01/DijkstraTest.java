@@ -1,5 +1,6 @@
 package gkap.aufgabe01;
 
+import org.graphstream.algorithm.generator.RandomGenerator;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.DefaultGraph;
 import org.junit.jupiter.api.Test;
@@ -17,8 +18,8 @@ public class DijkstraTest {
         simpleTestGraph.addNode("v1").addAttribute("weight",1);
         simpleTestGraph.addNode("v2");
         simpleTestGraph.addNode("v3");
-        simpleTestGraph.addEdge("e1","v1","v2");
-        simpleTestGraph.addEdge("e2","v2","v3");
+        simpleTestGraph.addEdge("e1","v1","v2").addAttribute(GraphFormat.WEIGHT, 111);
+        simpleTestGraph.addEdge("e2","v2","v3").addAttribute(GraphFormat.WEIGHT, 22);
 
         List<String> expectedList = new ArrayList<>();
         expectedList.add("v1");
@@ -31,4 +32,142 @@ public class DijkstraTest {
 
     }
 
+    @Test
+    public void dijkstraWithOneNode(){
+        Graph graph = new DefaultGraph("oneNode");
+        graph.addNode("v1");
+
+        Dijkstra dijkstra = new Dijkstra(graph, "v1");
+        dijkstra.calculateShortestPaths();
+        int path = dijkstra.getShortestPathCost("v1");
+        assertEquals(0, path);
+    }
+
+    @Test
+    public void dijkstraWithComplexGraphUndirected(){
+        Graph graph = new DefaultGraph("testgraph");
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1").addAttribute(GraphFormat.WEIGHT, 2);
+        graph.addEdge("e2", "1", "3").addAttribute(GraphFormat.WEIGHT, 5);
+        graph.addEdge("e3", "0", "2").addAttribute(GraphFormat.WEIGHT, 6);
+        graph.addEdge("e4", "2", "3").addAttribute(GraphFormat.WEIGHT, 8);
+        graph.addEdge("e5", "3", "5").addAttribute(GraphFormat.WEIGHT, 15);
+        graph.addEdge("e6", "3", "4").addAttribute(GraphFormat.WEIGHT, 10);
+        graph.addEdge("e7", "4", "6").addAttribute(GraphFormat.WEIGHT, 2);
+        graph.addEdge("e8", "4", "5").addAttribute(GraphFormat.WEIGHT, 6);
+        graph.addEdge("e9", "5", "6").addAttribute(GraphFormat.WEIGHT, 6);
+
+        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
+        gsDijkstra.init(graph);
+        gsDijkstra.setSource(graph.getNode("0"));
+        gsDijkstra.compute();
+
+        Dijkstra dijkstra = new Dijkstra(graph, "0");
+        dijkstra.calculateShortestPaths();
+
+        assertEquals(gsDijkstra.getPathLength(graph.getNode("6")), dijkstra.getShortestPathCost("6"));
+    }
+
+    @Test
+    public void dijkstraWithComplexGraphUndirectedTwoPathsPossible(){
+        Graph graph = new DefaultGraph("testgraph");
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1").addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e2", "1", "3").addAttribute(GraphFormat.WEIGHT, 80);
+        graph.addEdge("e3", "0", "2").addAttribute(GraphFormat.WEIGHT, 30);
+        graph.addEdge("e4", "2", "3").addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e5", "3", "6").addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e6", "1", "4").addAttribute(GraphFormat.WEIGHT, 30);
+        graph.addEdge("e7", "4", "5").addAttribute(GraphFormat.WEIGHT, 10);
+        graph.addEdge("e8", "5", "x").addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e9", "6", "x").addAttribute(GraphFormat.WEIGHT, 10);
+
+        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
+        gsDijkstra.init(graph);
+        gsDijkstra.setSource(graph.getNode("0"));
+        gsDijkstra.compute();
+
+        Dijkstra dijkstra = new Dijkstra(graph, "0");
+        dijkstra.calculateShortestPaths();
+
+        //System.out.println(gsDijkstra.getPath(graph.getNode(7)));
+
+        assertEquals(gsDijkstra.getPathLength(graph.getNode("x")), dijkstra.getShortestPathCost("x"));
+    }
+
+    @Test
+    public void dijkstraWithComplexGraphDirectedTwoPathsPossible(){
+        Graph graph = new DefaultGraph("testgraph");
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1", true).addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e2", "1", "3", true).addAttribute(GraphFormat.WEIGHT, 80);
+        graph.addEdge("e3", "0", "2", true).addAttribute(GraphFormat.WEIGHT, 30);
+        graph.addEdge("e4", "2", "3", true).addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e5", "3", "6", true).addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e6", "1", "4", true).addAttribute(GraphFormat.WEIGHT, 30);
+        graph.addEdge("e7", "4", "5", true).addAttribute(GraphFormat.WEIGHT, 10);
+        graph.addEdge("e8", "5", "x", true).addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e9", "6", "x", true).addAttribute(GraphFormat.WEIGHT, 10);
+
+        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
+        gsDijkstra.init(graph);
+        gsDijkstra.setSource(graph.getNode("0"));
+        gsDijkstra.compute();
+
+        Dijkstra dijkstra = new Dijkstra(graph, "0");
+        dijkstra.calculateShortestPaths();
+
+        //System.out.println(gsDijkstra.getPath(graph.getNode(7)));
+
+        assertEquals(gsDijkstra.getPathLength(graph.getNode("x")), dijkstra.getShortestPathCost("x"));
+    }
+
+    @Test
+    public void dijkstraWithComplexGraphDirected(){
+        Graph graph = new DefaultGraph("testgraph");
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1", true).addAttribute(GraphFormat.WEIGHT, 2);
+        graph.addEdge("e2", "1", "3", true).addAttribute(GraphFormat.WEIGHT, 5);
+        graph.addEdge("e3", "0", "2", true).addAttribute(GraphFormat.WEIGHT, 6);
+        graph.addEdge("e4", "2", "3", true).addAttribute(GraphFormat.WEIGHT, 8);
+        graph.addEdge("e5", "3", "5", true).addAttribute(GraphFormat.WEIGHT, 15);
+        graph.addEdge("e6", "3", "4", true).addAttribute(GraphFormat.WEIGHT, 10);
+        graph.addEdge("e7", "4", "6", true).addAttribute(GraphFormat.WEIGHT, 2);
+        graph.addEdge("e8", "4", "5", true).addAttribute(GraphFormat.WEIGHT, 6);
+        graph.addEdge("e9", "5", "6", true).addAttribute(GraphFormat.WEIGHT, 6);
+
+        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
+        gsDijkstra.init(graph);
+        gsDijkstra.setSource(graph.getNode("0"));
+        gsDijkstra.compute();
+
+        Dijkstra dijkstra = new Dijkstra(graph, "0");
+        dijkstra.calculateShortestPaths();
+
+        assertEquals(gsDijkstra.getPathLength(graph.getNode("6")), dijkstra.getShortestPathCost("6"));
+    }
+
+    @Test
+    public void dijkstraWithUnreachableNodes(){
+        Graph graph = new DefaultGraph("testgraph");
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1", true).addAttribute(GraphFormat.WEIGHT, 2);
+        graph.addEdge("e2", "1", "3", true).addAttribute(GraphFormat.WEIGHT, 5);
+        graph.addEdge("e3", "0", "2", true).addAttribute(GraphFormat.WEIGHT, 6);
+        graph.addEdge("e4", "2", "3", true).addAttribute(GraphFormat.WEIGHT, 8);
+        graph.addEdge("e5", "5", "3", true).addAttribute(GraphFormat.WEIGHT, 15);
+        graph.addEdge("e6", "5", "6", true).addAttribute(GraphFormat.WEIGHT, 13);
+
+        Dijkstra dijkstra = new Dijkstra(graph, "0");
+        dijkstra.calculateShortestPaths();
+
+        assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("5"));
+        assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("6"));
+        assertTrue(dijkstra.getShortestPathTo("5").isEmpty());
+    }
 }

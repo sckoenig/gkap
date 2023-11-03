@@ -68,7 +68,7 @@ public class GraphUtils {
 
         boolean equalEdges = sub.getEdgeSet().stream().allMatch(edge -> {
             Edge edgeInRef = ref.getEdge(edge.getId());
-            return edgeInRef == null || areEdgeWeightsEqual(edge, edgeInRef);
+            return edgeInRef != null && areEdgeWeightsEqual(edge, edgeInRef);
         });
 
         return equalEdges && equalNodes;
@@ -77,20 +77,18 @@ public class GraphUtils {
     private static boolean areNodeAttributesEqual(Node sub, Node ref){
         Object subAttr = sub.getAttribute(GraphFormat.ATTRIBUTE);
         Object refAttr = ref.getAttribute(GraphFormat.ATTRIBUTE);
-        if (subAttr == null && refAttr == null) return true;
         if (subAttr != null && refAttr != null){
             return (int) subAttr == (int) refAttr;
         }
-        return false;
+        return subAttr == null && refAttr == null;
     }
 
     private static boolean areEdgeWeightsEqual(Edge sub, Edge ref){
         Object subWeight = sub.getAttribute(WEIGHT);
         Object refWeight = ref.getAttribute(WEIGHT);
-        if (subWeight == null && refWeight == null) return true;
         if (subWeight != null && refWeight != null){
             return (int) subWeight == (int) refWeight;
         }
-        return false;
+        return subWeight == null && refWeight == null;
     }
 }
