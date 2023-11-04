@@ -48,7 +48,7 @@ public class Dijkstra {
      * @param targetNode target node
      * @return list of nodes or empty list if target node is unreachable
      */
-    public List<String> getShortestPathTo(String targetNode){
+    public List<String> getShortestPathTo(String targetNode) throws IllegalArgumentException{
         if (graph.getNode(targetNode) == null) throw new IllegalArgumentException("Target Node not in Graph");
 
         List<String> path = new ArrayList<>();

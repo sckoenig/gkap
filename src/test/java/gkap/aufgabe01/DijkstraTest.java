@@ -1,8 +1,8 @@
 package gkap.aufgabe01;
 
-import org.graphstream.algorithm.generator.RandomGenerator;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.DefaultGraph;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -10,6 +10,29 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DijkstraTest {
+
+    private static Graph testGraph; //2023-11-04: FG: ein einfacher Graph für die Tests testDijkstraMissingTargetNode, testDijkstraFoundTargetNode
+
+    /**
+     * Preparation Methode, which ist execute before each single test,
+     * Prepares a simple Graph.
+     * @author FG
+      */
+    @BeforeEach
+    private void createTestGraph(){
+        testGraph=null;
+        Graph _testGraph = new DefaultGraph("TestGraph");
+        _testGraph.addNode("v1");
+        _testGraph.addNode("v2");
+        _testGraph.addNode("v3");
+        _testGraph.addNode("v4");
+        _testGraph.addEdge("e1","v1","v2").addAttribute(GraphFormat.WEIGHT,1);
+        _testGraph.addEdge("e2","v2","v3").addAttribute(GraphFormat.WEIGHT,1);;
+        _testGraph.addEdge("e3","v3","v4").addAttribute(GraphFormat.WEIGHT,1);;
+
+        testGraph = _testGraph;
+
+    }
 
     @Test
     public void testDijkstraSimple(){
@@ -170,4 +193,42 @@ public class DijkstraTest {
         assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("6"));
         assertTrue(dijkstra.getShortestPathTo("5").isEmpty());
     }
+
+    /**
+     * Check if the TargetNode is missing in the resulting List of Nodes.
+     * The test succued if the user try to reach a node, which isn't a node of the given graph,
+     * cause the Methode throws an IllegalArgumentException.
+     * @author FG
+     */
+    @Test
+    public void testDijkstraMissingTargetNode(){
+        Dijkstra testDij = new Dijkstra(this.testGraph,"v1");
+        try{
+            List<String> path = testDij.getShortestPathTo("v5");
+        }catch(IllegalArgumentException iea){
+            return;
+        }
+
+    }
+    /**
+     * Check if the TargetNode is contained in the resulting List of Nodes.
+     * @author FG
+     */
+    @Test
+    public void testDijkstraFoundTargetNode(){
+        Dijkstra testDij = new Dijkstra(testGraph,"v1");
+        String targetNode = "v4";
+        List<String> path=null ;
+        try{
+            testDij.calculateShortestPaths();
+            path = testDij.getShortestPathTo(targetNode);
+        }catch(IllegalArgumentException iae){
+            fail(iae.getMessage());
+        }catch(Exception e){
+            fail(e.getMessage());
+        }
+        assertTrue(path.contains(targetNode));
+    }
+
+
 }
