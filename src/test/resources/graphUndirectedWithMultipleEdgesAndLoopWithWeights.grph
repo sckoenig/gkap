@@ -1,0 +1,7 @@
+#undirected:graphWithMultipleEdgesAndLoopWithWeights;
+1-2 (e5)::50;
+2-1 (e3)::30;
+1-2 (e4)::40;
+2-1 (e2)::20;
+1-3 (e1)::10;
+2-2 (e6)::0;

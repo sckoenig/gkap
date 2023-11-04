@@ -60,7 +60,7 @@ public class GraphFormat {
      * @return graphstream graph
      * @throws FileNotFoundException if filepath does not exist
      */
-    public static Graph readGraphFromFile(String filepath) throws FileNotFoundException,IllegalArgumentException {
+    public static Graph readGraphFromFile(String filepath, boolean simpleGraph) throws FileNotFoundException {
         if (filepath == null || filepath.isEmpty()) {
             throw new IllegalArgumentException("Filepath must not be null or empty.");
         }
@@ -80,21 +80,18 @@ public class GraphFormat {
                 throw new IllegalArgumentException("Header does not match format.");
             }
             String name = graphMatcher.group(GRAPH_NAME);
-            boolean directed = false;
+            boolean directed = graphMatcher.group(DIRACTION).equals("directed");
 
-            if (graphMatcher.group(DIRACTION).equals("directed")) {
-                directed = true;
+            if (directed || !simpleGraph) {
                 graph = new MultiGraph(name);
-            } else {
-                graph = new DefaultGraph(name);
-            }
+            } else graph = new DefaultGraph(name);
 
             /* read lines */
             while (scanner.hasNext()) {
                 String line = scanner.next();
                 graphMatcher = nodesPattern.matcher(line);
                 if (graphMatcher.matches()) {
-                    processGraphLine(graph, graphMatcher, directed);
+                    processGraphLine(graph, graphMatcher, directed, simpleGraph);
                 }
             }
         }
@@ -108,7 +105,7 @@ public class GraphFormat {
      * @param matcher  matcher that matched data
      * @param directed whether the graph is directed or not
      */
-    private static void processGraphLine(Graph graph, Matcher matcher, boolean directed) {
+    private static void processGraphLine(Graph graph, Matcher matcher, boolean directed, boolean simpleGraph) {
         String node1 = matcher.group(NODE_START);
         String node1Attr = matcher.group(NODE_START_ATTR);
         String node2 = matcher.group(NODE_END);
@@ -120,7 +117,7 @@ public class GraphFormat {
 
         if (node2 != null) {
             Node endNode = addNode(graph, node2, node2Attr);
-            addEdge(graph, startNode, endNode, edge, edgeWeight, directed);
+            addEdge(graph, startNode, endNode, edge, edgeWeight, directed, simpleGraph);
         }
     }
 
@@ -155,24 +152,34 @@ public class GraphFormat {
      * @param edgeWeight edge weight string
      * @param directed   whether edge is directed or not.
      */
-    private static void addEdge(Graph graph, Node startNode, Node endNode, String edge, String edgeWeight, boolean directed) {
+    private static void addEdge(Graph graph, Node startNode, Node endNode, String edge, String edgeWeight, boolean directed, boolean simpleGraph) {
         /* assign default values if none are provided */
         int edgeWeightValue = edgeWeight == null ? ATTR_DEFAULT : Integer.parseInt(edgeWeight);
         String edgeName = edge == null || graph.getEdge(edge) != null ? "edge" + (graph.getEdgeCount() + 1) : edge;
 
-        Edge edgeInGraph; //edge already in graph?
+        if (simpleGraph) {
+            /* ignore loops */
+            if (startNode.getId().equals(endNode.getId())) {
+                return;
+            }
 
-        if (directed) {
-            edgeInGraph = startNode.getLeavingEdgeSet().stream().filter(e -> e.getTargetNode().getId().equals(endNode.getId())).findAny().orElse(null);
-        } else {
-            edgeInGraph = startNode.getEdgeBetween(endNode);
+            /* handle multiple edge, keep smallest weight */
+            Edge edgeInGraph;
+            if (directed){
+                edgeInGraph = startNode.getLeavingEdgeSet().stream().filter(e -> e.getTargetNode().getId().equals(endNode.getId())).findAny().orElse(null);
+            } else {
+                edgeInGraph = startNode.getEdgeBetween(endNode);
+            }
+            if (edgeInGraph != null && edgeWeightValue >= (int) edgeInGraph.getAttribute(WEIGHT)) {
+                return;
+            } else if (edgeInGraph != null){
+                graph.removeEdge(edgeInGraph.getId());
+            }
         }
-        if (edgeInGraph == null || edgeWeightValue < (int) edgeInGraph.getAttribute(WEIGHT)) { //keep smallest weight edge
-            graph.removeEdge(edgeInGraph); //remove old edge if present
-            Edge newEdge = graph.addEdge(edgeName, startNode, endNode, directed);
-            newEdge.setAttribute(WEIGHT, edgeWeightValue);
-            newEdge.setAttribute(LABEL, edgeName + ":" + edgeWeightValue); //for visual only
-        }
+
+        Edge newEdge = graph.addEdge(edgeName, startNode, endNode, directed);
+        newEdge.setAttribute(WEIGHT, edgeWeightValue);
+        newEdge.setAttribute(LABEL, edgeName + ":" + edgeWeightValue); //for visual only
     }
 
     /**
@@ -211,24 +218,25 @@ public class GraphFormat {
 
         /* for nodes that have no edges */
         graph.getNodeSet().forEach(node -> {
-            if (!writtenNodes.contains(node)){
+            if (!writtenNodes.contains(node)) {
                 writeNode(node, stringBuilder);
                 stringBuilder.append(";\n");
             }
         });
 
         /* write graph to file */
-        try (FileWriter writer = new FileWriter(filepath+ "\\" + graphName + ".grph")) {
+        try (FileWriter writer = new FileWriter(filepath + "\\" + graphName + ".grph")) {
             writer.write(stringBuilder.toString());
         }
     }
 
     /**
      * Appends a given node to the stringbuilder.
-     * @param node node to write
+     *
+     * @param node          node to write
      * @param stringBuilder stringBuilder to write to
      */
-    private static void writeNode(Node node, StringBuilder stringBuilder){
+    private static void writeNode(Node node, StringBuilder stringBuilder) {
         stringBuilder.append(node.getId());
         Object attribute = node.getAttribute(ATTRIBUTE);
         if (attribute != null) {
@@ -238,10 +246,11 @@ public class GraphFormat {
 
     /**
      * Appends a given edge to the stringbuilder.
-     * @param edge edge to write
+     *
+     * @param edge          edge to write
      * @param stringBuilder stringBuilder to write to
      */
-    private static void writeEdge(Edge edge, StringBuilder stringBuilder){
+    private static void writeEdge(Edge edge, StringBuilder stringBuilder) {
         stringBuilder.append(" (").append(edge.getId()).append(")");
         Object weight = edge.getAttribute(WEIGHT);
         if (weight != null) {

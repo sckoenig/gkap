@@ -2,3 +2,4 @@
 v1:1-v2:2 (karl)::568;
 v2-v3:3::99;
 v3-v4 (Susi);
+noEdgeNode:2;
