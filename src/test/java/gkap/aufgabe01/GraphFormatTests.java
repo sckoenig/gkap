@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -77,11 +78,7 @@ public class GraphFormatTests {
             e.setAttribute("weight",0);
         }
 
-        Path resourceDirectory = Paths.get("src","test","TestResourcen");
-        String absolutePath = resourceDirectory.toFile().getAbsolutePath();
-        String testfilePfad =absolutePath+"\\testfile.grph" ;//EinlesenTests.class.getResource("testfile.grph").getPath();
-        System.out.println(absolutePath);
-        System.out.println(testfilePfad);
+        String testfilePfad =getTestResourcePath()+"testfile_GraphFormat_correct_withoutOption.grph" ;//EinlesenTests.class.getResource("testfile_GraphFormat_correct_withoutOption.grph").getPath();
 
         Graph testGraph=null;
         try {
@@ -89,44 +86,46 @@ public class GraphFormatTests {
         }catch (FileNotFoundException fnfe){
             fail(fnfe.getMessage());
         }
-        System.out.println(referenceGraph);
-        System.out.println(testGraph);
 
-        System.out.println(
-            referenceGraph.getNodeSet().stream().map(x->x.toString()+" Attribute:"+x.getAttribute("attribute")).collect(Collectors.joining(" "))
-        );
-        System.out.println(
-                testGraph.getNodeSet().stream().map(x->x.toString()+" Attribute:"+x.getAttribute("attribute")).collect(Collectors.joining(" "))
-        );
-        System.out.println(
-                referenceGraph.getEdgeSet().stream().map(x->x.toString()+" Weight:"+x.getAttribute("weight")).collect(Collectors.joining(" "))
-        );
-        System.out.println(
-                testGraph.getEdgeSet().stream().map(x->x.toString()+" Weight:"+x.getAttribute("weight")).collect(Collectors.joining(" "))
-        );
-
-
-        /*
-            TODO: FG: 2023-11-01;
-            Ich bekomme den test nicht zum laufen, weil der Vergleich der Graphen fehlschlägt.
-            Die Graphen verglichen mit grph.equals(grph) schlägt fehl und == ebenso.
-            Wenn man nach Graphentyp (DefaultGraph), ID, Nodes und Kanten geht, sind die graphen gleich
-
-            2023-11-02: Habe jetzt eine eine eigene methode geschrieben, welche die graphen nach den genannten eigenschaften vergleich. Achtung: reihenfolge der Knoten und Kanten ist wichtig.
-            die methode kann also nicht mit isomorphienen umgehen.
-         */
-
-        //assertEquals(referenceGraph,testGraph,"Graphen sind Ungleich!");
-        //assertTrue(referenceGraph==testGraph,"Graphen sind Ungleich!");
-        //assertSame(referenceGraph,testGraph);
         assertTrue(compareGraphs(referenceGraph,testGraph),"Graphen sind Ungleich!");
-
-
-        //boolean comparer = compareGraphs(referenceGraph,testGraph);
-        //System.out.println("die Graphen sind gleich: "+comparer);
 
     }
 
+    /**
+     * Tests if the GraphFile with all Options is parsed correctly
+     * @author FG
+     */
+    @Test
+    public void EinlesenTestRichtigeMitOptionen(){
+
+   /*
+        #undirected:TestGraph_FormatRichtig_ohneOptionen;
+        v1:1-v2:2 (karl)::568;
+        v2-v3:3::99;
+        v3-v4 (Susi);
+         */
+        Graph refGraph = new DefaultGraph("TestGraph_FormatRichtig_ohneOptionen");
+        refGraph.addNode("v1").setAttribute(GraphFormat.ATTRIBUTE,1);
+        refGraph.addNode("v2").setAttribute(GraphFormat.ATTRIBUTE,2);
+        refGraph.addEdge("karl","v1","v2").setAttribute(GraphFormat.WEIGHT,568);
+
+        refGraph.addNode("v3").setAttribute(GraphFormat.ATTRIBUTE,3);
+        refGraph.addEdge("edge2","v2","v3").setAttribute(GraphFormat.WEIGHT,99);
+
+        refGraph.addNode("v4").setAttribute(GraphFormat.ATTRIBUTE,0);
+        refGraph.addEdge("Susi","v3","v4").setAttribute(GraphFormat.WEIGHT,0);
+
+
+        Graph testGraph=null;
+        try {
+
+            String testfilePfad = getTestResourcePath()+"testfile_GraphFormat_correct_withOptions.grph";
+            testGraph = GraphFormat.readGraphFromFile(testfilePfad);
+        }catch (FileNotFoundException fnfe){
+            fail(fnfe.getMessage());
+        }
+        assertTrue(compareGraphs(refGraph,testGraph),"Graphen sind Ungleich!");
+    }
 
     /**
      * This methode compares the subject-graph to referencegraph.
