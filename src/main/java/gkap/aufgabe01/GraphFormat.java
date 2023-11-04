@@ -60,7 +60,7 @@ public class GraphFormat {
      * @return graphstream graph
      * @throws FileNotFoundException if filepath does not exist
      */
-    public static Graph readGraphFromFile(String filepath) throws FileNotFoundException {
+    public static Graph readGraphFromFile(String filepath) throws FileNotFoundException,IllegalArgumentException {
         if (filepath == null || filepath.isEmpty()) {
             throw new IllegalArgumentException("Filepath must not be null or empty.");
         }

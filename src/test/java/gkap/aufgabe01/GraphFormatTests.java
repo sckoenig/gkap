@@ -47,7 +47,7 @@ public class GraphFormatTests {
      * @author FG
      */
     @Test
-    public void EinlesenTestRichtigOhneOptionen()
+    public void TestReadcorrectGraphWithOutOptions()
     {
         /*
         v1-v2;
@@ -96,7 +96,7 @@ public class GraphFormatTests {
      * @author FG
      */
     @Test
-    public void EinlesenTestRichtigeMitOptionen(){
+    public void TestReadcorrectGraphWithOptions(){
 
    /*
         #undirected:TestGraph_FormatRichtig_ohneOptionen;
@@ -126,6 +126,27 @@ public class GraphFormatTests {
         }
         assertTrue(compareGraphs(refGraph,testGraph),"Graphen sind Ungleich!");
     }
+
+    /**
+     * Tests if the reading methodes throwns an IllegalArgumentException, if the header ist broken.
+     * @author FG
+     */
+    @Test
+    public void testReadBrokenHeader(){
+        String testfilePfad = getTestResourcePath()+"testfile_GraphFormat_wrong_Header.grph";
+
+        try{
+            GraphFormat.readGraphFromFile(testfilePfad);
+        }catch(FileNotFoundException fnfe){
+            fail("TestDatei Nicht Gefunden!");
+        }
+        catch(IllegalArgumentException iae){
+            return; // Test erfolgreich.
+        }
+
+
+    }
+
 
     /**
      * This methode compares the subject-graph to referencegraph.
