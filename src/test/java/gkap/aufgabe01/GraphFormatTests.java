@@ -160,6 +160,7 @@ public class GraphFormatTests {
         referenceGraph.addEdge("edge6","v5","v6");
         referenceGraph.addEdge("edge7","v6","v7");
         referenceGraph.addEdge("edge8","v6","v8");
+        referenceGraph.addNode("noEdgeNode");
 
         for (Node n: referenceGraph.getNodeSet()) {
             n.setAttribute("attribute",0);
@@ -197,6 +198,7 @@ public class GraphFormatTests {
         Graph refGraph = new DefaultGraph("TestGraph_FormatRichtig_ohneOptionen");
         refGraph.addNode("v1").setAttribute(GraphFormat.ATTRIBUTE,1);
         refGraph.addNode("v2").setAttribute(GraphFormat.ATTRIBUTE,2);
+        refGraph.addNode("noEdgeNode").setAttribute(GraphFormat.ATTRIBUTE, 2);
         refGraph.addEdge("karl","v1","v2").setAttribute(GraphFormat.WEIGHT,568);
 
         refGraph.addNode("v3").setAttribute(GraphFormat.ATTRIBUTE,3);
@@ -233,8 +235,6 @@ public class GraphFormatTests {
         catch(IllegalArgumentException iae){
             //Test erfolgreich.
         }
-
-
     }
 
     /**
@@ -247,13 +247,12 @@ public class GraphFormatTests {
 
         try{
             GraphFormat.writeToFile(testGraph,getTestResourcePath()+"tefile_nullGraph.grph");
-        }catch(IllegalArgumentException iae        ){
+        } catch(IllegalArgumentException iae        ){
             return; //Test erfolgreich, erwartete Execption wurde geworfen.
-        }catch (IOException ioe){
+        } catch (IOException ioe){
             fail(ioe.getMessage());
         }
-
-
+        fail();
     }
 
     /**
