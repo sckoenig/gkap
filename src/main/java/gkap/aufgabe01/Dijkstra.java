@@ -16,7 +16,8 @@ public class Dijkstra {
     private final HashMap<String, String> predecessors;
     private final HashMap<String, Integer> distance;
     private final HashMap<String,Boolean> ok;
-    Set<String> unhandeledNodes;
+    private final Set<String> unhandeledNodes;
+
     public Dijkstra(Graph graph, String startNode) {
         this.graph = graph;
         this.startNode = startNode;
@@ -32,11 +33,21 @@ public class Dijkstra {
         }
     }
 
+    /**
+     * Gets the cost of the shortest Path between starting node and target node.
+     * @param targetNode target node
+     * @return cost or Integer.MAX_VALUE if taget node is unreachable
+     */
     public int getShortestPathCost(String targetNode){
         if (graph.getNode(targetNode) == null) throw new IllegalArgumentException("Target Node not in Graph");
         return distance.get(targetNode);
     }
 
+    /**
+     * Gets the path between starting node and target node in form of a list.
+     * @param targetNode target node
+     * @return list of nodes or empty list if target node is unreachable
+     */
     public List<String> getShortestPathTo(String targetNode){
         if (graph.getNode(targetNode) == null) throw new IllegalArgumentException("Target Node not in Graph");
 
@@ -53,6 +64,9 @@ public class Dijkstra {
         return path;
     }
 
+    /**
+     * Calculates the shortest path between starting node and every other node in the graph.
+     */
     public void calculateShortestPaths(){
         /* preconditions */
         if (graph.getNode(startNode) == null || !isConnected(graph) || containsLoops(graph) || hasNegativeEdgeWeightOrNone(graph)){

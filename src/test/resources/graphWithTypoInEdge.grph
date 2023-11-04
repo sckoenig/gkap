@@ -1,0 +1,6 @@
+#undirected:edgeTypo;
+a:20-b (edge1;
+c-d:29 edge2;
+d-e:29 edge3);
+e-f:29 (edge4)(edge5);
+g-h (edge6);

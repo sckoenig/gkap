@@ -101,6 +101,6 @@ public class WriteTest {
 
         Viewer viewer = graph.display();
 
-        GraphFormat.writeToFile(graph);
+        //GraphFormat.writeToFile(graph);
     }
 }

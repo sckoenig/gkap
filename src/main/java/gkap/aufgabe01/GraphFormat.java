@@ -181,19 +181,19 @@ public class GraphFormat {
      * @param graph given graph to be parsed
      * @throws IOException on I/O Error
      */
-    public static void writeToFile(Graph graph) throws IOException {
+    public static void writeToFile(Graph graph, String filepath) throws IOException {
         if (graph == null) throw new IllegalArgumentException();
         boolean directed = graph.getEdgeSet().stream().allMatch(Edge::isDirected);
         boolean undirected = graph.getEdgeSet().stream().noneMatch(Edge::isDirected);
         if (!directed && !undirected) throw new IllegalArgumentException(); //gemischter Graph
 
         String graphName = graph.getId();
-        String isDirected = directed ? "#directed" : "#undirected";
+        String direction = undirected ? "#undirected" : "#directed";
         StringBuilder stringBuilder = new StringBuilder();
         Set<Node> writtenNodes = new HashSet<>();
 
         /* header */
-        stringBuilder.append(isDirected).append(":").append(graphName).append(";");
+        stringBuilder.append(direction).append(":").append(graphName).append(";\n");
 
         /* parse all edges */
         graph.getEdgeSet().forEach(edge -> {
@@ -218,7 +218,7 @@ public class GraphFormat {
         });
 
         /* write graph to file */
-        try (FileWriter writer = new FileWriter("src/main/resources/" + graphName + ".grph")) {
+        try (FileWriter writer = new FileWriter(filepath+ "\\" + graphName + ".grph")) {
             writer.write(stringBuilder.toString());
         }
     }
@@ -230,7 +230,7 @@ public class GraphFormat {
      */
     private static void writeNode(Node node, StringBuilder stringBuilder){
         stringBuilder.append(node.getId());
-        String attribute = node.getAttribute(ATTRIBUTE);
+        Object attribute = node.getAttribute(ATTRIBUTE);
         if (attribute != null) {
             stringBuilder.append(":").append(attribute);
         }
@@ -243,7 +243,7 @@ public class GraphFormat {
      */
     private static void writeEdge(Edge edge, StringBuilder stringBuilder){
         stringBuilder.append(" (").append(edge.getId()).append(")");
-        Integer weight = edge.getAttribute(WEIGHT);
+        Object weight = edge.getAttribute(WEIGHT);
         if (weight != null) {
             stringBuilder.append("::").append(weight);
         }
