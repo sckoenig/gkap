@@ -225,5 +225,48 @@ public class DijkstraTest {
         assertTrue(path.contains(targetNode));
     }
 
+    @Test
+    public void dijkstraInitializingFailStartNodeNotInGraph() {
+        Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
+        simpleTestGraph.addNode("v1").addAttribute("weight", 1);
+        simpleTestGraph.addNode("v2");
+        simpleTestGraph.addNode("v3");
+        simpleTestGraph.addEdge("e1", "v1", "v2");
+        simpleTestGraph.addEdge("e2", "v2", "v3");
 
+        assertThrows(IllegalArgumentException.class, () -> {
+            Dijkstra testDijkstra = new Dijkstra(simpleTestGraph, "v7");
+        });
+    }
+
+    @Test
+    public void dijkstraInitializingFailGraphNotConnected() {
+        Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
+        simpleTestGraph.addNode("v1").addAttribute("weight", 1);
+        simpleTestGraph.addNode("v2");
+        simpleTestGraph.addNode("v3");
+        simpleTestGraph.addNode("v4");
+        simpleTestGraph.addNode("v5");
+        simpleTestGraph.addEdge("e1", "v1", "v2");
+        simpleTestGraph.addEdge("e2", "v2", "v3");
+        simpleTestGraph.addEdge("e3", "v4", "v5");
+        Dijkstra testDijkstra = new Dijkstra(simpleTestGraph, "v1");
+
+        assertThrows(IllegalArgumentException.class, testDijkstra::calculateShortestPaths);
+    }
+
+    @Test
+    public void getShortestPathCostFailTargetNotInGraph() {
+        Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
+        simpleTestGraph.addNode("v1").addAttribute("weight", 1);
+        simpleTestGraph.addNode("v2");
+        simpleTestGraph.addNode("v3");
+        simpleTestGraph.addEdge("e1", "v1", "v2");
+        simpleTestGraph.addEdge("e2", "v2", "v3");
+        Dijkstra testDijkstra = new Dijkstra(simpleTestGraph, "v1");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            testDijkstra.getShortestPathCost("v4");
+        });
+    }
 }

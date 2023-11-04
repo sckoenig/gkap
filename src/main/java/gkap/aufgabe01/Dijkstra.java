@@ -19,6 +19,7 @@ public class Dijkstra {
     private final Set<Node> unhandeledNodes;
 
     public Dijkstra(Graph graph, String startNode) {
+        checkPreconditions(graph, startNode);
         this.graph = graph;
         this.startNode = startNode;
         this.predecessors = new HashMap<>();
@@ -113,6 +114,10 @@ public class Dijkstra {
         if (graph.getNode(startNode) == null || !isConnected(graph) || containsLoops(graph) || hasNegativeEdgeWeightOrNone(graph)) {
             throw new IllegalArgumentException("Preconditions unfulfilled");
         }
+        graph.getNodeSet().stream()
+                .filter(node -> node.getId().equals(startNode))
+                .findAny()
+                .orElseThrow(() -> new IllegalArgumentException("Start Node not in Graph"));
     }
 
     /**

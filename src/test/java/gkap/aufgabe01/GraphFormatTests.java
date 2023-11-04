@@ -29,6 +29,12 @@ public class GraphFormatTests {
         return absolutePath + "\\";
     }
 
+    private String getTestResourcePathMac(){
+        Path resourceDirectory = Paths.get("src","test","resources");
+        String absolutePath = resourceDirectory.toFile().getAbsolutePath();
+        return absolutePath + "/";
+    }
+
     /* READ FILE */
     @Test
     public void readFromFileWithTypoInEdge() throws FileNotFoundException {
@@ -235,6 +241,38 @@ public class GraphFormatTests {
         catch(IllegalArgumentException iae){
             //Test erfolgreich.
         }
+    }
+
+    @Test
+    public void readFromFileFailTypoInNodeAttributeSyntax() throws IOException {
+        Graph ref = new MultiGraph("readFromFileTypoInNodeAttribute");
+        ref.setStrict(false);
+        ref.setAutoCreate(true);
+        ref.addNode("1").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addNode("2").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addNode("3").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addEdge("edge1", "1", "2", true).setAttribute(GraphFormat.WEIGHT, 0);
+        ref.addEdge("edge2", "2", "3", true).setAttribute(GraphFormat.WEIGHT, 0);
+        ref.addEdge("edge3", "3", "1", true).setAttribute(GraphFormat.WEIGHT, 0);
+        Graph test = GraphFormat.readGraphFromFile("src/test/resources/readFromFileTypoInNodeAttribute.grph", true);
+
+        assertTrue(GraphUtils.equals(ref, test));
+    }
+
+    @Test
+    public void readFromFileFailTypoInEdgeWeightSyntax() throws IOException {
+        Graph ref = new MultiGraph("readFromFileTypoInEdgeWeight");
+        ref.setStrict(false);
+        ref.setAutoCreate(true);
+        ref.addNode("1").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addNode("2").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addNode("3").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addEdge("edge1", "1", "2", true).setAttribute(GraphFormat.WEIGHT, 1);
+        ref.addEdge("edge2", "2", "3", true).setAttribute(GraphFormat.WEIGHT, 2);
+        ref.addEdge("edge3", "3", "1", true).setAttribute(GraphFormat.WEIGHT, 3);
+        Graph test = GraphFormat.readGraphFromFile("src/test/resources/readFromFIleTypoInEdgeWeight.grph", true);
+
+        assertTrue(GraphUtils.equals(ref, test));
     }
 
     /**
@@ -471,6 +509,78 @@ public class GraphFormatTests {
             } else {
                 fail();
             }
+        } catch (IOException e){
+            fail();
+        }
+    }
+
+    @Test
+    public void writeToFileSuccessWithNodeAttributes() throws IOException {
+        String name = "writeToFileWithNodeAttributes";
+        Graph graph = new DefaultGraph(name);
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addNode("0").setAttribute(GraphFormat.ATTRIBUTE, 17);
+        graph.addNode("1").setAttribute(GraphFormat.ATTRIBUTE, 18);
+        graph.addNode("2").setAttribute(GraphFormat.ATTRIBUTE, 19);
+        graph.addNode("3").setAttribute(GraphFormat.ATTRIBUTE, 20);
+        graph.addEdge("e1", "0", "1");
+        graph.addEdge("e2", "1", "3");
+        graph.addEdge("e3", "0", "2");
+        GraphFormat.writeToFile(graph, getTestResourcePathMac());
+
+        try (Scanner scanner = new Scanner(new File(getTestResourcePathMac()+name+".grph"))) {
+            scanner.useDelimiter(GraphFormat.DELIMITER);
+            if (scanner.hasNext()) scanner.next(); //ignore header
+
+            List<String> lines = new ArrayList<>();
+            while (scanner.hasNext()){
+                lines.add(scanner.next());
+            }
+
+            if (lines.size() !=3){
+                fail();
+            }
+            assertEquals("0:17-1:18 (e1)", lines.get(0));
+            assertEquals("1:18-3:20 (e2)", lines.get(1));
+            assertEquals("0:17-2:19 (e3)", lines.get(2));
+
+        } catch (IOException e){
+            fail();
+        }
+    }
+
+    @Test
+    public void writeToFileSuccessWithoutNodeAttributes() throws IOException {
+        String name = "writeToFileWithoutNodeAttributes";
+        Graph graph = new DefaultGraph(name);
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addNode("0");
+        graph.addNode("1");
+        graph.addNode("2");
+        graph.addNode("3");
+        graph.addEdge("e1", "0", "1");
+        graph.addEdge("e2", "1", "3");
+        graph.addEdge("e3", "0", "2");
+        GraphFormat.writeToFile(graph, getTestResourcePathMac());
+
+        try (Scanner scanner = new Scanner(new File(getTestResourcePathMac()+name+".grph"))) {
+            scanner.useDelimiter(GraphFormat.DELIMITER);
+            if (scanner.hasNext()) scanner.next(); //ignore header
+
+            List<String> lines = new ArrayList<>();
+            while (scanner.hasNext()){
+                lines.add(scanner.next());
+            }
+
+            if (lines.size() !=3){
+                fail();
+            }
+            assertEquals("0-1 (e1)", lines.get(0));
+            assertEquals("1-3 (e2)", lines.get(1));
+            assertEquals("0-2 (e3)", lines.get(2));
+
         } catch (IOException e){
             fail();
         }
