@@ -1,5 +1,6 @@
 package gkap.aufgabe01;
 
+import org.apache.commons.math3.stat.inference.GTest;
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
@@ -147,6 +148,24 @@ public class GraphFormatTests {
 
     }
 
+    /**
+     * Tests, if write-Methode throws expected IAE if graph is null.
+     * @author FG
+     */
+    @Test
+    public void testWriteNullGraph(){
+        Graph testGraph = null;
+
+        try{
+            GraphFormat.writeToFile(testGraph,getTestResourcePath()+"tefile_nullGraph.grph");
+        }catch(IllegalArgumentException iae        ){
+            return; //Test erfolgreich, erwartete Execption wurde geworfen.
+        }catch (IOException ioe){
+            fail(ioe.getMessage());
+        }
+
+
+    }
 
     /**
      * This methode compares the subject-graph to referencegraph.
