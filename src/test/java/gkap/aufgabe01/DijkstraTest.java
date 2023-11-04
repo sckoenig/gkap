@@ -1,9 +1,9 @@
 package gkap.aufgabe01;
 
-import org.graphstream.algorithm.generator.RandomGenerator;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.DefaultGraph;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -58,15 +58,7 @@ public class DijkstraTest {
         graph.addEdge("e8", "4", "5").addAttribute(GraphFormat.WEIGHT, 6);
         graph.addEdge("e9", "5", "6").addAttribute(GraphFormat.WEIGHT, 6);
 
-        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
-        gsDijkstra.init(graph);
-        gsDijkstra.setSource(graph.getNode("0"));
-        gsDijkstra.compute();
-
-        Dijkstra dijkstra = new Dijkstra(graph, "0");
-        dijkstra.calculateShortestPaths();
-
-        assertEquals(gsDijkstra.getPathLength(graph.getNode("6")), dijkstra.getShortestPathCost("6"));
+        checkDijkstraResultTwoWay(graph, "0" ,"6");
     }
 
     @Test
@@ -84,17 +76,7 @@ public class DijkstraTest {
         graph.addEdge("e8", "5", "x").addAttribute(GraphFormat.WEIGHT, 20);
         graph.addEdge("e9", "6", "x").addAttribute(GraphFormat.WEIGHT, 10);
 
-        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
-        gsDijkstra.init(graph);
-        gsDijkstra.setSource(graph.getNode("0"));
-        gsDijkstra.compute();
-
-        Dijkstra dijkstra = new Dijkstra(graph, "0");
-        dijkstra.calculateShortestPaths();
-
-        //System.out.println(gsDijkstra.getPath(graph.getNode(7)));
-
-        assertEquals(gsDijkstra.getPathLength(graph.getNode("x")), dijkstra.getShortestPathCost("x"));
+        checkDijkstraResultTwoWay(graph, "0", "x");
     }
 
     @Test
@@ -102,7 +84,7 @@ public class DijkstraTest {
         Graph graph = new DefaultGraph("testgraph");
         graph.setStrict(false);
         graph.setAutoCreate(true);
-        graph.addEdge("e1", "0", "1", true).addAttribute(GraphFormat.WEIGHT, 20);
+        graph.addEdge("e1", "s", "1", true).addAttribute(GraphFormat.WEIGHT, 20);
         graph.addEdge("e2", "1", "3", true).addAttribute(GraphFormat.WEIGHT, 80);
         graph.addEdge("e3", "0", "2", true).addAttribute(GraphFormat.WEIGHT, 30);
         graph.addEdge("e4", "2", "3", true).addAttribute(GraphFormat.WEIGHT, 20);
@@ -112,17 +94,7 @@ public class DijkstraTest {
         graph.addEdge("e8", "5", "x", true).addAttribute(GraphFormat.WEIGHT, 20);
         graph.addEdge("e9", "6", "x", true).addAttribute(GraphFormat.WEIGHT, 10);
 
-        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
-        gsDijkstra.init(graph);
-        gsDijkstra.setSource(graph.getNode("0"));
-        gsDijkstra.compute();
-
-        Dijkstra dijkstra = new Dijkstra(graph, "0");
-        dijkstra.calculateShortestPaths();
-
-        //System.out.println(gsDijkstra.getPath(graph.getNode(7)));
-
-        assertEquals(gsDijkstra.getPathLength(graph.getNode("x")), dijkstra.getShortestPathCost("x"));
+        checkDijkstraResultTwoWay(graph, "s", "x");
     }
 
     @Test
@@ -140,15 +112,7 @@ public class DijkstraTest {
         graph.addEdge("e8", "4", "5", true).addAttribute(GraphFormat.WEIGHT, 6);
         graph.addEdge("e9", "5", "6", true).addAttribute(GraphFormat.WEIGHT, 6);
 
-        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
-        gsDijkstra.init(graph);
-        gsDijkstra.setSource(graph.getNode("0"));
-        gsDijkstra.compute();
-
-        Dijkstra dijkstra = new Dijkstra(graph, "0");
-        dijkstra.calculateShortestPaths();
-
-        assertEquals(gsDijkstra.getPathLength(graph.getNode("6")), dijkstra.getShortestPathCost("6"));
+        checkDijkstraResultTwoWay(graph, "0", "6");
     }
 
     @Test
@@ -169,5 +133,35 @@ public class DijkstraTest {
         assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("5"));
         assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("6"));
         assertTrue(dijkstra.getShortestPathTo("5").isEmpty());
+    }
+
+    /**
+     * Checks results by comparing to graphstream's dijkstra implementation's results.
+     * Checks both directions startnode->endnode and endnode->startnode.
+     * @param graph graph
+     * @param node1 node
+     * @param node2 node
+     */
+    private void checkDijkstraResultTwoWay(Graph graph, String node1, String node2){
+        checkDijkstraResult(graph, node1, node2);
+        checkDijkstraResult(graph, node2, node1);
+    }
+
+    private void checkDijkstraResult(Graph graph, String startNode, String targetNode){
+        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
+        gsDijkstra.init(graph);
+        gsDijkstra.setSource(graph.getNode(startNode));
+        gsDijkstra.compute();
+
+        Dijkstra dijkstra = new Dijkstra(graph, startNode);
+        dijkstra.calculateShortestPaths();
+
+        double gsPathCost = gsDijkstra.getPathLength(graph.getNode(targetNode));
+        int pathCost = dijkstra.getShortestPathCost(targetNode);
+        if (gsPathCost == Double.POSITIVE_INFINITY){ //unreachable
+            assertEquals(Integer.MAX_VALUE, pathCost);
+        } else {
+            assertEquals(gsDijkstra.getPathLength(graph.getNode(targetNode)), dijkstra.getShortestPathCost(targetNode));
+        }
     }
 }

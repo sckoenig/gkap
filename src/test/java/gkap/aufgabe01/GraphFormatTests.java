@@ -37,9 +37,98 @@ public class GraphFormatTests {
         ref.addNode("g").setAttribute(GraphFormat.ATTRIBUTE, 0);
         ref.addNode("h").setAttribute(GraphFormat.ATTRIBUTE, 0);
         ref.addEdge("edge6", "g", "h").setAttribute(GraphFormat.WEIGHT, 0);
-        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphWithTypoInEdge.grph");
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphWithTypoInEdge.grph", true);
 
         assertTrue(GraphUtils.equals(ref, test));
+    }
+
+    @Test
+    public void readFromFileSimpleGraphNoWeightsUndirected() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphUndirectedWithMultipleEdgesAndLoop.grph", true);
+        assertEquals(2, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertTrue(test.getNode("1").hasEdgeBetween("2"));
+        assertTrue(test.getNode("1").hasEdgeBetween("3"));
+        assertFalse(test.getNode("2").hasEdgeBetween("2"));
+    }
+
+    @Test
+    public void readFromFileSimpleGraphNoWeightsDirected() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphDirectedWithMultipleEdgesAndLoop.grph", true);
+        assertEquals(3, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertTrue(test.getNode("1").hasEdgeBetween("2"));
+        assertTrue(test.getNode("1").hasEdgeBetween("3"));
+        assertFalse(test.getNode("2").hasEdgeBetween("2"));
+    }
+
+    @Test
+    public void readFromFileNotSimpleGraphDirected() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphDirectedWithMultipleEdgesAndLoop.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(3, test.getNode("1").getLeavingEdgeSet().size());
+        assertEquals(3, test.getNode("2").getLeavingEdgeSet().size());
+        assertEquals(0, test.getNode("3").getLeavingEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEnteringEdgeSet().size());
+    }
+
+    @Test
+    public void readFromFileNotSimpleGraphUndirected() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphUndirectedWithMultipleEdgesAndLoop.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(5, test.getNode("1").getEdgeSet().size());
+        assertEquals(5, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+    }
+
+    @Test
+    public void readFromFileNotSimpleGraphUndirectedWeights() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(5, test.getNode("1").getEdgeSet().size());
+        assertEquals(5, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+    }
+
+    @Test
+    public void readFromFileNotSimpleGraphDirectedWeights() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(5, test.getNode("1").getEdgeSet().size());
+        assertEquals(5, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+    }
+
+    @Test
+    public void readFromFileSimpleGraphUndirectedWeights() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
+        assertEquals(2, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(2, test.getNode("1").getEdgeSet().size());
+        assertEquals(1, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+        assertEquals(20, (int) test.getNode("1").getEdgeBetween("2").getAttribute(GraphFormat.WEIGHT));
+    }
+
+    @Test
+    public void readFromFileSimpleGraphDirectedWeights() throws FileNotFoundException {
+        Graph test = GraphFormat.readGraphFromFile(getTestResourcePath()+"graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
+        assertEquals(3, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(2, test.getNode("1").getLeavingEdgeSet().size());
+        assertEquals(1, test.getNode("2").getLeavingEdgeSet().size());
+        assertEquals(0, test.getNode("3").getLeavingEdgeSet().size());
+
+        Edge edge1_2 = test.getEdge("e2");
+        Edge edge2_1= test.getEdge("e3");
+        assertNotNull(edge1_2);
+        assertNotNull(edge2_1);
+        assertEquals(20, (int) edge1_2.getAttribute(GraphFormat.WEIGHT));
+        assertEquals(30, (int) edge2_1.getAttribute(GraphFormat.WEIGHT));
     }
 
     /**
@@ -82,7 +171,7 @@ public class GraphFormatTests {
 
         Graph testGraph=null;
         try {
-            testGraph = GraphFormat.readGraphFromFile(testfilePfad);
+            testGraph = GraphFormat.readGraphFromFile(testfilePfad, true);
         }catch (FileNotFoundException fnfe){
             fail(fnfe.getMessage());
         }
