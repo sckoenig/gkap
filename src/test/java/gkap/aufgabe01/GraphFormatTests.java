@@ -209,7 +209,7 @@ public class GraphFormatTests {
         try {
 
             String testfilePfad = getTestResourcePath()+"testfile_GraphFormat_correct_withOptions.grph";
-            testGraph = GraphFormat.readGraphFromFile(testfilePfad);
+            testGraph = GraphFormat.readGraphFromFile(testfilePfad, true);
         }catch (FileNotFoundException fnfe){
             fail(fnfe.getMessage());
         }
@@ -225,12 +225,12 @@ public class GraphFormatTests {
         String testfilePfad = getTestResourcePath()+"testfile_GraphFormat_wrong_Header.grph";
 
         try{
-            GraphFormat.readGraphFromFile(testfilePfad);
+            GraphFormat.readGraphFromFile(testfilePfad, true);
         }catch(FileNotFoundException fnfe){
             fail("TestDatei Nicht Gefunden!");
         }
         catch(IllegalArgumentException iae){
-            return; // Test erfolgreich.
+            //Test erfolgreich.
         }
 
 
@@ -308,7 +308,7 @@ public class GraphFormatTests {
         graph.setAutoCreate(true);
         graph.addEdge("e1", "0", "1").setAttribute(GraphFormat.WEIGHT, 100);
         graph.addEdge("e2", "1", "3");
-        graph.addEdge("e3", "0", "2").setAttribute(GraphFormat.WEIGHT, 50);;
+        graph.addEdge("e3", "0", "2").setAttribute(GraphFormat.WEIGHT, 50);
 
         GraphFormat.writeToFile(graph, getTestResourcePath());
 
