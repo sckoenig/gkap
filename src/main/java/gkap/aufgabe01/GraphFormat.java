@@ -188,7 +188,7 @@ public class GraphFormat {
      * @param graph given graph to be parsed
      * @throws IOException on I/O Error
      */
-    public static void writeToFile(Graph graph, String filepath) throws IOException {
+    public static void writeToFile(Graph graph, String filepath) throws IOException,IllegalArgumentException {
         if (graph == null) throw new IllegalArgumentException();
         boolean directed = graph.getEdgeSet().stream().allMatch(Edge::isDirected);
         boolean undirected = graph.getEdgeSet().stream().noneMatch(Edge::isDirected);
