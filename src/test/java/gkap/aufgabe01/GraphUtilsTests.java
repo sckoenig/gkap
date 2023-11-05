@@ -207,7 +207,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsEithDifferentID(){
+    public void equalsWithDifferentID(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         Graph testGraph2 = new DefaultGraph("Testgraph2");
         assertFalse(GraphUtils.equals(testGraph1, testGraph2));
