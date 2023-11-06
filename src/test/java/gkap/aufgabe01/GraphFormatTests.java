@@ -284,6 +284,11 @@ public class GraphFormatTests {
         assertThrows(IllegalArgumentException.class, () -> GraphFormat.writeToFile(testGraph,path));
     }
 
+    @Test
+    public void readFromFileFailEmptyPath(){
+        assertThrows(IllegalArgumentException.class, () -> GraphFormat.readFromFile(null, false));
+        assertThrows(IllegalArgumentException.class, () -> GraphFormat.readFromFile("", false));
+    }
 
     @Test
     public void writeToFileSuccessUndirected() throws IOException {
@@ -371,6 +376,7 @@ public class GraphFormatTests {
             if (lines.size() !=3){
                 fail();
             }
+            assertTrue(lines.contains("0-1 (e1)::100"));
             assertEquals("0-1 (e1)::100", lines.get(0));
             assertEquals("1-3 (e2)", lines.get(1));
             assertEquals("0-2 (e3)::50", lines.get(2));
