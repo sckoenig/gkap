@@ -258,7 +258,7 @@ public class DijkstraTest {
      * @author FG
      */
     @Test
-    public void testDijkstraMissingTargetNode(){
+    public void getShortestPathToFailMissingTargetNode_fg(){
         Dijkstra testDij = new Dijkstra(this.testGraph,"v1");
         try{
             List<String> path = testDij.getShortestPathTo("v5");
@@ -272,7 +272,7 @@ public class DijkstraTest {
      * @author FG
      */
     @Test
-    public void testDijkstraFoundTargetNode(){
+    public void getShortestPathToSuccessFoundTargetNode(){
         Dijkstra testDij = new Dijkstra(testGraph,"v1");
         String targetNode = "v4";
         List<String> path=null ;
@@ -292,7 +292,7 @@ public class DijkstraTest {
      * Expected Behavior: Dijskstra Objekt, methode calculateShortestPaths should throws a certain Exception.
      */
     @Test
-    public void testDijkstraContainsLoop(){
+    public void calculateShortestPathsFailContainsLoop(){
 
         try{
             testGraph.addEdge("loop","v1","v1").addAttribute(GraphFormat.WEIGHT,1);
