@@ -288,8 +288,8 @@ public class DijkstraTest {
     }
 
     /**
-     * Tests the Behavior of Dijkstra Object, given the case, the graph conatins a loop.
-     * Expected Behavior: Dijskstra Objekt, methode calculateShortestPaths should throws a certain Exception.
+     * Tests the Behavior of Dijkstra Object, given the case, the graph contains a loop.
+     * Expected Behavior: Dijkstra Objekt, methode calculateShortestPaths should throws a certain Exception.
      */
     @Test
     public void calculateShortestPathsFailContainsLoop(){
@@ -305,5 +305,24 @@ public class DijkstraTest {
             fail(e.getMessage());
         }
   }
+
+    /**
+     * Tests the Behavior of Dijkstra Object, given the case, the graph contains negativ edge weight.
+     * Expected Behavior: Dijkstra Objekt, methode calculateShortestPaths should throw a certain Exception.
+     */
+    @Test
+    public void calculateShortestPathsFailNegativEdgeWeight(){
+
+        try{
+            testGraph.getEdge("e1").setAttribute(GraphFormat.WEIGHT,-1);
+            Dijkstra testDij = new Dijkstra(testGraph,"v1");
+            String targetNode = "v4";
+            testDij.calculateShortestPaths();
+        }catch(IllegalArgumentException iae){
+            assertTrue(iae.getMessage().equals("Preconditions unfulfilled"));
+        }catch(Exception e){
+            fail(e.getMessage());
+        }
+    }
 
 }
