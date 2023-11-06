@@ -312,7 +312,6 @@ public class DijkstraTest {
      */
     @Test
     public void calculateShortestPathsFailNegativEdgeWeight(){
-
         try{
             testGraph.getEdge("e1").setAttribute(GraphFormat.WEIGHT,-1);
             Dijkstra testDij = new Dijkstra(testGraph,"v1");

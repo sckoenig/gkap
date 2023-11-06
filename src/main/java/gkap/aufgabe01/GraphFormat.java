@@ -57,6 +57,7 @@ public class GraphFormat {
      * Egdes are assigned default weight of 0 and a unique id if none is provided.
      *
      * @param filepath path to .grph file, must not be null
+     * @param simpleGraph is true a defaultGraph is used, otherwise a Multigraph is used
      * @return graphstream graph
      * @throws FileNotFoundException if filepath does not exist
      */
