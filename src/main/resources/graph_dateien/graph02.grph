@@ -1,5 +1,6 @@
 #undirected:graph02;
 a-b;
+a-a;
 a-c;
 a-g;
 a-e;

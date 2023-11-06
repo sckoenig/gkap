@@ -1,0 +1,4 @@
+#undirected:writeToFileWithNodeAttributes;
+0:17-1:18 (e1);
+1:18-3:20 (e2);
+0:17-2:19 (e3);

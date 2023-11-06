@@ -15,30 +15,28 @@ public class Dijkstra {
     private final String startNode;
     private final HashMap<String, String> predecessors;
     private final HashMap<String, Integer> distance;
-    private final HashMap<String, Boolean> ok;
-    private final Set<Node> unhandeledNodes;
+    private final Set<Node> unhandledNodes;
 
     public Dijkstra(Graph graph, String startNode) {
+        checkPreconditions(graph, startNode);
         this.graph = graph;
         this.startNode = startNode;
         this.predecessors = new HashMap<>();
         this.distance = new HashMap<>();
-        this.ok = new HashMap<>();
-        this.unhandeledNodes = new HashSet<>();
+        this.unhandledNodes = new HashSet<>();
 
         initializeDataStructures();
     }
 
     private void initializeDataStructures() {
         for (Node node : graph.getNodeSet()) {
-            this.ok.put(node.getId(), false);
             if (!node.getId().equals(startNode)) {
                 this.distance.put(node.getId(), Integer.MAX_VALUE);
             } else {
                 this.distance.put(startNode, 0);
                 this.predecessors.put(startNode, startNode);
             }
-            unhandeledNodes.add(node);
+            unhandledNodes.add(node);
         }
     }
 
@@ -79,28 +77,26 @@ public class Dijkstra {
      * Calculates the shortest path between starting node and every other node in the graph.
      */
     public void calculateShortestPaths() {
-        checkPreconditions(graph, startNode);
-
         Node currentNode;
 
-        while (!unhandeledNodes.isEmpty()) {
+        while (!unhandledNodes.isEmpty()) {
 
             /* choose next node */
             currentNode = chooseNextNode();
             if (distance.get(currentNode.getId()) == Integer.MAX_VALUE) return; //no reachable node left
-            unhandeledNodes.remove(currentNode);
-            ok.put(currentNode.getId(), true);
+            unhandledNodes.remove(currentNode);
 
             /* handle neighbors
              * edgeSet contains ALL leaving, entering and undirected edges. A check (currentNode = startNode?) is needed
              * for directed edges to only visit reachable neighbors */
             for (Edge edge : currentNode.getEdgeSet()) {
 
-                if (!edge.isDirected() || currentNode.getId().equals((edge.getSourceNode().getId()))) {
-                    String neighborId = getNeighborId(edge, currentNode);
+                if (!edge.isDirected() || currentNode.getId().equals((edge.getSourceNode().getId()))) { //reachable neighbor?
+                    Node neighbor = getNeighborId(edge, currentNode);
+                    String neighborId = neighbor.getId();
                     int newDistance = distance.get(currentNode.getId()) + (int) edge.getAttribute(WEIGHT);
 
-                    if (!ok.get(neighborId) && newDistance < distance.get(neighborId)) {
+                    if (unhandledNodes.contains(neighbor) && newDistance < distance.get(neighborId)) {
                         distance.put(neighborId, newDistance);
                         predecessors.put(neighborId, currentNode.getId());
                     }
@@ -109,6 +105,11 @@ public class Dijkstra {
         }
     }
 
+    /**
+     * Checks the Dijkstra preconditions.
+     * @param graph graph to check
+     * @param startNode node where dijkstra starts
+     */
     private void checkPreconditions(Graph graph, String startNode) {
         if (graph.getNode(startNode) == null || !isConnected(graph) || containsLoops(graph) || hasNegativeEdgeWeightOrNone(graph)) {
             throw new IllegalArgumentException("Preconditions unfulfilled");
@@ -122,14 +123,17 @@ public class Dijkstra {
      * @param currentNode current node
      * @return currentNode's neighbor's id
      */
-    private String getNeighborId(Edge edge, Node currentNode) {
+    private Node getNeighborId(Edge edge, Node currentNode) {
         Node start = edge.getSourceNode();
         Node end = edge.getTargetNode();
-        Node neighbor = start.getId().equals(currentNode.getId()) ? end : start;
-        return neighbor.getId();
+        return start.getId().equals(currentNode.getId()) ? end : start;
     }
 
+    /**
+     * Chooses the next node to visit.
+     * @return next Node
+     */
     private Node chooseNextNode() {
-        return Collections.min(unhandeledNodes, (o1, o2) -> distance.get(o1.getId()).compareTo(distance.get(o2.getId())));
+        return Collections.min(unhandledNodes, (o1, o2) -> distance.get(o1.getId()).compareTo(distance.get(o2.getId())));
     }
 }
