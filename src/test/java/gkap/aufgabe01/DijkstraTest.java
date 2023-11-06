@@ -293,10 +293,11 @@ public class DijkstraTest {
      */
     @Test
     public void testDijkstraContainsLoop(){
-        testGraph.addEdge("loop","v1","v1").addAttribute(GraphFormat.WEIGHT,1);
-        Dijkstra testDij = new Dijkstra(testGraph,"v1");
-        String targetNode = "v4";
+
         try{
+            testGraph.addEdge("loop","v1","v1").addAttribute(GraphFormat.WEIGHT,1);
+            Dijkstra testDij = new Dijkstra(testGraph,"v1");
+            String targetNode = "v4";
             testDij.calculateShortestPaths();
         }catch(IllegalArgumentException iae){
             assertTrue(iae.getMessage().equals("Preconditions unfulfilled"));
