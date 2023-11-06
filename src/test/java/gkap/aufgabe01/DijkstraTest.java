@@ -225,5 +225,22 @@ public class DijkstraTest {
         assertTrue(path.contains(targetNode));
     }
 
+    /**
+     * Tests the Behavior of Dijkstra Object, given the case, the graph conatins a loop.
+     * Expected Behavior: Dijskstra Objekt, methode calculateShortestPaths should throws a certain Exception.
+     */
+    @Test
+    public void testDijkstraContainsLoop(){
+        testGraph.addEdge("loop","v1","v1").addAttribute(GraphFormat.WEIGHT,1);
+        Dijkstra testDij = new Dijkstra(testGraph,"v1");
+        String targetNode = "v4";
+        try{
+            testDij.calculateShortestPaths();
+        }catch(IllegalArgumentException iae){
+            assertTrue(iae.getMessage().equals("Preconditions unfulfilled"));
+        }catch(Exception e){
+            fail(e.getMessage());
+        }
+  }
 
 }
