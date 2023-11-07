@@ -45,9 +45,9 @@ public class DijkstraTest {
 
     @Test
     public void calculateShortestPathsSuccessWithComplexGraphUndirectedInputGraph() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph09.grph", true);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph05.grph", true);
 
-        checkDijkstraResultTwoWay(graph, "a", "l");
+        checkDijkstraResultTwoWay(graph, "v1", "v7");
     }
 
     @Test
@@ -179,8 +179,10 @@ public class DijkstraTest {
     }
 
     @Test
-    public void dijkstraInitializingFailGraphNotConnected() {
+    public void dijkstraInitializingSuccessGraphNotConnected() {
         Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
+        simpleTestGraph.setStrict(false);
+        simpleTestGraph.setAutoCreate(true);
         simpleTestGraph.addNode("v1").addAttribute("weight", 1);
         simpleTestGraph.addNode("v2");
         simpleTestGraph.addNode("v3");
@@ -189,8 +191,12 @@ public class DijkstraTest {
         simpleTestGraph.addEdge("e1", "v1", "v2").addAttribute("weight", 1);
         simpleTestGraph.addEdge("e2", "v2", "v3").addAttribute("weight", 2);
         simpleTestGraph.addEdge("e3", "v4", "v5").addAttribute("weight", 17);
+        Dijkstra dijkstra = new Dijkstra(simpleTestGraph, "v1");
+        dijkstra.calculateShortestPaths();
 
-        assertThrows(IllegalArgumentException.class, () -> new Dijkstra(simpleTestGraph, "v1"));
+        assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v4"));
+        assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v5"));
+        assertTrue(dijkstra.getShortestPathTo("v5").isEmpty());
     }
 
     @Test

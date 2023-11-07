@@ -111,7 +111,7 @@ public class Dijkstra {
      * @param startNode node where dijkstra starts
      */
     private void checkPreconditions(Graph graph, String startNode) {
-        if (graph.getNode(startNode) == null || !isConnected(graph) || containsLoops(graph) || hasNegativeEdgeWeightOrNone(graph)) {
+        if (graph.getNode(startNode) == null || hasNegativeEdgeWeightOrNone(graph)) {
             throw new IllegalArgumentException("Preconditions unfulfilled");
         }
     }

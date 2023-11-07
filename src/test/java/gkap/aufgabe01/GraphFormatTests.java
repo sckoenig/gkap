@@ -6,6 +6,7 @@ import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.junit.jupiter.api.Test;
+import scala.util.parsing.combinator.testing.Str;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -312,6 +314,26 @@ public class GraphFormatTests {
             } else {
                 fail();
             }
+        } catch (IOException e) {
+            fail();
+        }
+    }
+
+    @Test
+    public void writeToFileSuccessUndirectedInputGraph() throws IOException {
+        String name = "graph02";
+        Graph graph = GraphFormat.readFromFile("src/main/resources/graph_dateien/graph02.grph", true);
+        int rows = 0;
+
+        GraphFormat.writeToFile(graph, getTestResourcePathMac());
+
+        try (Scanner scanner = new Scanner(new File(getTestResourcePathMac() + name + ".grph"))) {
+            while (scanner.hasNext()) {
+                if (scanner.next().contains(";")) {
+                    rows += 1;
+                }
+            }
+            assertEquals(31, rows); //Input minus loops and multi-edges
         } catch (IOException e) {
             fail();
         }
