@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.FileNotFoundException;
 import java.util.List;
 
 public class DijkstraTest {
@@ -43,6 +44,13 @@ public class DijkstraTest {
     }
 
     @Test
+    public void calculateShortestPathsSuccessWithComplexGraphUndirectedInputGraph() throws FileNotFoundException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/graph_dateien/graph09.grph", true);
+
+        checkDijkstraResultTwoWay(graph, "a", "l");
+    }
+
+    @Test
     public void calculateShortestPathsSuccessWithComplexGraphUndirectedTwoPathsPossible() {
         Graph graph = new DefaultGraph("testgraph");
         graph.setStrict(false);
@@ -76,6 +84,13 @@ public class DijkstraTest {
         graph.addEdge("e9", "6", "x", true).addAttribute(GraphFormat.WEIGHT, 10);
 
         checkDijkstraResultTwoWay(graph, "s", "x");
+    }
+
+    @Test
+    public void calculateShortestPathsSuccessWithComplexGraphDirectedTwoPathsPossibleInputGraph() throws FileNotFoundException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/graph_dateien/graph04.grph", true);
+
+        checkDijkstraResultTwoWay(graph, "s", "v8");
     }
 
     @Test
@@ -161,7 +176,6 @@ public class DijkstraTest {
         simpleTestGraph.addEdge("e2", "v2", "v3");
 
         assertThrows(IllegalArgumentException.class, () -> new Dijkstra(simpleTestGraph, "v7"));
-
     }
 
     @Test
@@ -172,12 +186,11 @@ public class DijkstraTest {
         simpleTestGraph.addNode("v3");
         simpleTestGraph.addNode("v4");
         simpleTestGraph.addNode("v5");
-        simpleTestGraph.addEdge("e1", "v1", "v2");
-        simpleTestGraph.addEdge("e2", "v2", "v3");
-        simpleTestGraph.addEdge("e3", "v4", "v5");
-        Dijkstra testDijkstra = new Dijkstra(simpleTestGraph, "v1");
+        simpleTestGraph.addEdge("e1", "v1", "v2").addAttribute("weight", 1);
+        simpleTestGraph.addEdge("e2", "v2", "v3").addAttribute("weight", 2);
+        simpleTestGraph.addEdge("e3", "v4", "v5").addAttribute("weight", 17);
 
-        assertThrows(IllegalArgumentException.class, testDijkstra::calculateShortestPaths);
+        assertThrows(IllegalArgumentException.class, () -> new Dijkstra(simpleTestGraph, "v1"));
     }
 
     @Test
@@ -186,8 +199,8 @@ public class DijkstraTest {
         simpleTestGraph.addNode("v1").addAttribute("weight", 1);
         simpleTestGraph.addNode("v2");
         simpleTestGraph.addNode("v3");
-        simpleTestGraph.addEdge("e1", "v1", "v2");
-        simpleTestGraph.addEdge("e2", "v2", "v3");
+        simpleTestGraph.addEdge("e1", "v1", "v2").addAttribute("weight", 1);
+        simpleTestGraph.addEdge("e2", "v2", "v3").addAttribute("weight", 2);
         Dijkstra testDijkstra = new Dijkstra(simpleTestGraph, "v1");
 
         assertThrows(IllegalArgumentException.class, () -> testDijkstra.getShortestPathCost("v4"));
