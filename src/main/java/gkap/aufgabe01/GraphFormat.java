@@ -6,12 +6,8 @@ import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.HashSet;
-import java.util.Scanner;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -28,11 +24,11 @@ public class GraphFormat {
     }
 
     /* Pattern matching graph format */
-    public static final String GRAPH_HEADER = "#(undirected|directed):(.+)";
+    public static final String GRAPH_HEADER = "#(undirected|directed):(.+);";
     public static final String GRAPH_LINE = "([\\p{L}\\d_]+)(:(\\d+))?" +  //node1[":"attr1]
             "(\\s*-\\s*([\\p{L}\\d_]+)(:(\\d+))?)?" +               //[{" "}"-"{" "}node2,[":"attr2]
-            "(\\s+\\(([\\p{L}\\d_]+)\\))?(::(\\d+))?\\s*;?";        //[" "{" "}"("edge")"],["::"weight]],{" "}";"
-    public static final String DELIMITER = ";(\\r\\n|\\n)";
+            "(\\s+\\(([\\p{L}\\d_]+)\\))?(::(\\d+))?\\s*;";        //[" "{" "}"("edge")"],["::"weight]],{" "}";"
+
     public static final Pattern headerPattern = Pattern.compile(GRAPH_HEADER);
     public static final Pattern nodesPattern = Pattern.compile(GRAPH_LINE);
 
@@ -61,21 +57,18 @@ public class GraphFormat {
      * @return graphstream graph
      * @throws FileNotFoundException if filepath does not exist
      */
-    public static Graph readFromFile(String filepath, boolean simpleGraph) throws FileNotFoundException {
+    public static Graph readFromFile(String filepath, boolean simpleGraph) throws IOException {
         if (filepath == null || filepath.isEmpty()) {
             throw new IllegalArgumentException("Filepath must not be null or empty.");
         }
         Graph graph;
         File file = new File(filepath);
-
-        try (Scanner scanner = new Scanner(file)) {
-            scanner.useDelimiter(DELIMITER);
-
+        try (BufferedReader in = new BufferedReader(new FileReader(file))) {
             /* read header */
-            if (!scanner.hasNext()) {
-                throw new IllegalArgumentException("Reading Graph file failed. Check format or file encoding (UTF-8 only).");
+            String header = in.readLine();
+            if (header == null) {
+                throw new IllegalArgumentException("Reading Graph file failed. Check format.");
             }
-            String header = scanner.next();
             Matcher graphMatcher = headerPattern.matcher(header);
             if (!graphMatcher.matches()) {
                 throw new IllegalArgumentException("Header does not match format.");
@@ -88,8 +81,8 @@ public class GraphFormat {
             } else graph = new DefaultGraph(name);
 
             /* read lines */
-            while (scanner.hasNext()) {
-                String line = scanner.next();
+            String line;
+            while ((line = in.readLine()) != null) {
                 graphMatcher = nodesPattern.matcher(line);
                 if (graphMatcher.matches()) {
                     processGraphLine(graph, graphMatcher, directed, simpleGraph);
@@ -226,7 +219,7 @@ public class GraphFormat {
         });
 
         /* write graph to file */
-        try (FileWriter writer = new FileWriter(filepath + "\\" + graphName + ".grph")) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filepath + "\\" + graphName + ".grph"))) {
             writer.write(stringBuilder.toString());
         }
     }

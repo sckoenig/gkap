@@ -14,7 +14,6 @@ public class GraphUtils {
         //utility
     }
 
-
     /**
      * Checks if there is more than one connected component in the graph.
      * @return true, if only one component, false otherwise

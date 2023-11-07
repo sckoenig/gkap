@@ -7,8 +7,9 @@ import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.junit.jupiter.api.Test;
 
+import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -34,7 +35,7 @@ public class GraphFormatTests {
 
     /* READ FILE */
     @Test
-    public void readFromFileFailWithTypoInEdge() throws FileNotFoundException {
+    public void readFromFileFailWithTypoInEdge() throws IOException {
         Graph ref = new DefaultGraph("edgeTypo");
         ref.setStrict(false);
         ref.setAutoCreate(true);
@@ -47,7 +48,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessSimpleGraphNoWeightsUndirected() throws FileNotFoundException {
+    public void readFromFileSuccessSimpleGraphNoWeightsUndirected() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoop.grph", true);
         assertEquals(2, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -57,7 +58,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessSimpleGraphNoWeightsDirected() throws FileNotFoundException {
+    public void readFromFileSuccessSimpleGraphNoWeightsDirected() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoop.grph", true);
         assertEquals(3, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -67,7 +68,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessNotSimpleGraphNoWeightsDirected() throws FileNotFoundException {
+    public void readFromFileSuccessNotSimpleGraphNoWeightsDirected() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoop.grph", false);
         assertEquals(6, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -78,7 +79,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessNotSimpleGraphNoWeightsUndirected() throws FileNotFoundException {
+    public void readFromFileSuccessNotSimpleGraphNoWeightsUndirected() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoop.grph", false);
         assertEquals(6, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -88,7 +89,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessNotSimpleGraphUndirectedWeights() throws FileNotFoundException {
+    public void readFromFileSuccessNotSimpleGraphUndirectedWeights() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
         assertEquals(6, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -98,7 +99,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessNotSimpleGraphDirectedWeights() throws FileNotFoundException {
+    public void readFromFileSuccessNotSimpleGraphDirectedWeights() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
         assertEquals(6, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -108,7 +109,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessSimpleGraphUndirectedWeights() throws FileNotFoundException {
+    public void readFromFileSuccessSimpleGraphUndirectedWeights() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
         assertEquals(2, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -119,7 +120,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileSuccessSimpleGraphDirectedWeights() throws FileNotFoundException {
+    public void readFromFileSuccessSimpleGraphDirectedWeights() throws IOException {
         Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
         assertEquals(3, test.getEdgeCount());
         assertEquals(3, test.getNodeCount());
@@ -177,7 +178,7 @@ public class GraphFormatTests {
         Graph testGraph = null;
         try {
             testGraph = GraphFormat.readFromFile(testfilePfad, true);
-        } catch (FileNotFoundException fnfe) {
+        } catch (IOException fnfe) {
             fail(fnfe.getMessage());
         }
 
@@ -216,7 +217,7 @@ public class GraphFormatTests {
 
             String testfilePfad = getTestResourcePath() + "testfile_GraphFormat_correct_withOptions.grph";
             testGraph = GraphFormat.readFromFile(testfilePfad, true);
-        } catch (FileNotFoundException fnfe) {
+        } catch (IOException fnfe) {
             fail(fnfe.getMessage());
         }
         assertTrue(GraphUtils.equals(refGraph, testGraph), "Graphen sind Ungleich!");
@@ -233,7 +234,7 @@ public class GraphFormatTests {
 
         try {
             GraphFormat.readFromFile(testfilePfad, true);
-        } catch (FileNotFoundException fnfe) {
+        } catch (IOException fnfe) {
             fail("TestDatei Nicht Gefunden!");
         } catch (IllegalArgumentException iae) {
             //Test erfolgreich.
@@ -287,7 +288,7 @@ public class GraphFormatTests {
     }
 
     @Test
-    public void readFromFileFailEmptyPath(){
+    public void readFromFileFailEmptyPath() {
         assertThrows(IllegalArgumentException.class, () -> GraphFormat.readFromFile(null, false));
         assertThrows(IllegalArgumentException.class, () -> GraphFormat.readFromFile("", false));
     }
@@ -366,23 +367,17 @@ public class GraphFormatTests {
 
         GraphFormat.writeToFile(graph, getTestResourcePath());
 
-        try (Scanner scanner = new Scanner(new File(getTestResourcePath() + name + ".grph"))) {
-            scanner.useDelimiter(GraphFormat.DELIMITER);
-            if (scanner.hasNext()) scanner.next(); //ignore header
-
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            String line = in.readLine(); //ignore header
             List<String> lines = new ArrayList<>();
-            while (scanner.hasNext()) {
-                lines.add(scanner.next());
+            while ((line = in.readLine()) != null) {
+                lines.add(line);
             }
 
-            if (lines.size() != 3) {
-                fail();
-            }
-            assertTrue(lines.contains("0-1 (e1)::100"));
-            assertEquals("0-1 (e1)::100", lines.get(0));
-            assertEquals("1-3 (e2)", lines.get(1));
-            assertEquals("0-2 (e3)::50", lines.get(2));
-
+            assertEquals(3, lines.size());
+            assertTrue(lines.contains("0-1 (e1)::100;"));
+            assertTrue(lines.contains("1-3 (e2);"));
+            assertTrue(lines.contains("0-2 (e3)::50;"));
         } catch (IOException e) {
             fail();
         }
@@ -397,21 +392,16 @@ public class GraphFormatTests {
 
         GraphFormat.writeToFile(graph, getTestResourcePath());
 
-        try (Scanner scanner = new Scanner(new File(getTestResourcePath() + name + ".grph"))) {
-            scanner.useDelimiter(GraphFormat.DELIMITER);
-            if (scanner.hasNext()) scanner.next(); //ignore header
-
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            String line = in.readLine(); //ignore header
             List<String> lines = new ArrayList<>();
-            while (scanner.hasNext()) {
-                lines.add(scanner.next());
+            while ((line = in.readLine()) != null) {
+                lines.add(line);
             }
 
-            if (lines.size() != 2) {
-                fail();
-            }
-            assertEquals("0:10", lines.get(0));
-            assertEquals("1", lines.get(1));
-
+            assertEquals(2, lines.size());
+            assertTrue(lines.contains("0:10;"));
+            assertTrue(lines.contains("1;"));
         } catch (IOException e) {
             fail();
         }
@@ -424,18 +414,14 @@ public class GraphFormatTests {
 
         GraphFormat.writeToFile(graph, getTestResourcePath());
 
-        try (Scanner scanner = new Scanner(new File(getTestResourcePath() + name + ".grph"))) {
-            scanner.useDelimiter(GraphFormat.DELIMITER);
-            if (scanner.hasNext()) {
-                String header = scanner.next();
-                assertEquals("#undirected:writeToFileEmptyGraph", header);
-                if (scanner.hasNext()) fail();
-            } else {
-                fail();
-            }
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            String header = in.readLine(); //ignore header
+            assertEquals("#undirected:writeToFileEmptyGraph;", header);
+            assertNull(in.readLine());
         } catch (IOException e) {
             fail();
         }
+
     }
 
     @Test
@@ -453,22 +439,17 @@ public class GraphFormatTests {
         graph.addEdge("e3", "0", "2");
         GraphFormat.writeToFile(graph, getTestResourcePathMac());
 
-        try (Scanner scanner = new Scanner(new File(getTestResourcePathMac() + name + ".grph"))) {
-            scanner.useDelimiter(GraphFormat.DELIMITER);
-            if (scanner.hasNext()) scanner.next(); //ignore header
-
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            String line = in.readLine(); //ignore header
             List<String> lines = new ArrayList<>();
-            while (scanner.hasNext()) {
-                lines.add(scanner.next());
+            while ((line = in.readLine()) != null) {
+                lines.add(line);
             }
 
-            if (lines.size() != 3) {
-                fail();
-            }
-            assertEquals("0:17-1:18 (e1)", lines.get(0));
-            assertEquals("1:18-3:20 (e2)", lines.get(1));
-            assertEquals("0:17-2:19 (e3)", lines.get(2));
-
+            assertEquals(3, lines.size());
+            assertTrue(lines.contains("0:17-1:18 (e1);"));
+            assertTrue(lines.contains("1:18-3:20 (e2);"));
+            assertTrue(lines.contains("0:17-2:19 (e3);"));
         } catch (IOException e) {
             fail();
         }
@@ -489,22 +470,17 @@ public class GraphFormatTests {
         graph.addEdge("e3", "0", "2");
         GraphFormat.writeToFile(graph, getTestResourcePathMac());
 
-        try (Scanner scanner = new Scanner(new File(getTestResourcePathMac() + name + ".grph"))) {
-            scanner.useDelimiter(GraphFormat.DELIMITER);
-            if (scanner.hasNext()) scanner.next(); //ignore header
-
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            String line = in.readLine(); //ignore header
             List<String> lines = new ArrayList<>();
-            while (scanner.hasNext()) {
-                lines.add(scanner.next());
+            while ((line = in.readLine()) != null) {
+                lines.add(line);
             }
 
-            if (lines.size() != 3) {
-                fail();
-            }
-            assertEquals("0-1 (e1)", lines.get(0));
-            assertEquals("1-3 (e2)", lines.get(1));
-            assertEquals("0-2 (e3)", lines.get(2));
-
+            assertEquals(3, lines.size());
+            assertTrue(lines.contains("0-1 (e1);"));
+            assertTrue(lines.contains("1-3 (e2);"));
+            assertTrue(lines.contains("0-2 (e3);"));
         } catch (IOException e) {
             fail();
         }

@@ -1,10 +1,12 @@
-package gkap.aufgabe01;
+package gkap;
 
+import gkap.aufgabe01.Dijkstra;
+import gkap.aufgabe01.GraphFormat;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
 
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
@@ -17,10 +19,16 @@ import java.util.stream.Stream;
  */
 public class GraphVisualizer {
 
+    /**
+     * Choose Use Case from 0-2.
+     */
     enum Algorithm {
         VISUALIZATION, DIJKSTRA, KRUSKAL
     }
 
+    /**
+     * Choose directory 0-2. //TODO
+     */
     enum Praktikum {
         FIRST("gkap1"), SECOND("gkap2"), THIRD("gkap3");
 
@@ -69,97 +77,67 @@ public class GraphVisualizer {
         System.setProperty("org.graphstream.ui", "swing");
         Graph graphToVisulize = null;
         String graphToShow = null;
+        Scanner cliReader = new Scanner(System.in);
 
         while (true) {
             graphToShow = selectGraphCommandLineMenu(fileMap);
             if (graphToShow == null) break;
-            Algorithm algo = chooseAlgorithmFromCLI();
+            Algorithm algo = chooseAlgorithmFromCLI(cliReader);
 
             try {
-
                 switch (algo) {
                     case DIJKSTRA -> {
                         graphToVisulize = GraphFormat.readFromFile(getTestResourcePath() + graphenArt + "\\" + graphToShow, true);
-
+                        System.out.println(graphToVisulize.getNodeSet());
                         System.out.println("Gib den Startknoten an:");
                         System.out.print(">> ");
-                        Scanner scanner = new Scanner(System.in);
-                        String startNode = scanner.next().trim();
-
+                        String startNode = cliReader.next().trim();
                         System.out.println("Zu welchem Knoten möchten Sie den Pfad?");
                         System.out.print(">> ");
-                        String endNode = scanner.next().trim();
-
-
-                        Dijkstra dijkstra = new Dijkstra(graphToVisulize, startNode);
-                        dijkstra.calculateShortestPaths();
-
-                        List<String> path = dijkstra.getShortestPathTo(endNode);
-                        for (int i = 0; i < path.size() - 1; i++) {
-                            Node start = graphToVisulize.getNode(path.get(i));
-                            Node end = graphToVisulize.getNode(path.get(i + 1));
-                            start.getEdgeBetween(end).setAttribute("ui.style", "fill-color: red; size: 2px;");
-                        }
-
-                        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
-                        gsDijkstra.init(graphToVisulize);
-                        gsDijkstra.setSource(graphToVisulize.getNode(startNode));
-                        gsDijkstra.compute();
-                        int result = dijkstra.getShortestPathCost(endNode);
-                        double resultGs = gsDijkstra.getPathLength(graphToVisulize.getNode(endNode));
-
-                        System.out.println((result == (int) resultGs));
-
-                        System.out.println(dijkstra.getShortestPathCost(endNode));
-                        System.out.println(path);
+                        String endNode = cliReader.next().trim();
+                        runDijkstra(graphToVisulize, startNode, endNode);
+                    }
+                    case KRUSKAL -> {
+                        runKruskal();
                     }
                     case VISUALIZATION -> {
                         graphToVisulize = GraphFormat.readFromFile(getTestResourcePath() + graphenArt + "\\" + graphToShow, false);
                     }
                 }
-
-                graphToVisulize.display();
-                System.out.printf("\nBewundern sie diesen schönen Graph!\n");
-
-            } catch (FileNotFoundException fnfe) {
-                System.out.printf("Pitty - file not found.\n");
+                if (graphToVisulize != null) {
+                    graphToVisulize.display();
+                    System.out.printf("\nBewundern sie diesen schönen Graph!\n");
+                }
+            } catch (IOException ioe) {
+                System.out.println("Pitty - file not found.");
             } catch (IllegalArgumentException iae) {
                 System.err.printf("%s\n", iae.getMessage());
             } finally {
                 System.out.printf("Nochmal?\n");
             }
-
         }
-
     }
 
 
-    private static Algorithm chooseAlgorithmFromCLI() {
+    private static Algorithm chooseAlgorithmFromCLI(Scanner cliReader) {
         System.out.println(">> Was möchten Sie mit dem Graphen machen?");
         System.out.println("0 - Visualisierung");
         System.out.println("1 - Dijkstra mit Visualisierung");
-        //System.out.println("2 - Kruskal");
+        System.out.println("2 - Kruskal mit Visualisierung (TBD)");
 
-        System.out.print(">> ");
-
-        Scanner cliReader = new Scanner(System.in);
-        String input;
-        int inputInt = -1;
+        int inputInt = 0;
         boolean chosen = false;
 
         while (!chosen) {
-            input = cliReader.next().trim().toLowerCase(); // ließ von der CommandLine
+            System.out.print(">> ");
 
-            //Ist die eingabe numerisch?
-            if (!input.matches("\\d+")) { //wenn nein frage nach einer Gültigen zahl.
-                System.out.println("Bitte geben seine eine Zahl ein");
-                continue;
-            }
-            inputInt = Integer.parseInt(input);
-            if (inputInt >= Algorithm.values().length || inputInt < 0) {
-                System.out.println("Bitte geben seine eine Zahl zwischen 0 und 2 ein");
+            if (cliReader.hasNextInt()) {
+                inputInt = cliReader.nextInt();
+                if (inputInt < Algorithm.values().length && inputInt >= 0) {
+                    chosen = true;
+                }
             } else {
-                chosen = true;
+                cliReader.next(); //throw away wrong input
             }
         }
         return Algorithm.values()[inputInt];
@@ -172,13 +150,14 @@ public class GraphVisualizer {
      */
     private static String selectGraphCommandLineMenu(Map<Integer, String> fileMap) {
         System.out.printf(">> mit eingabe \"exit\" beenden Sie das Programm\n");
-        System.out.printf(">> Bitte Wählen sie eine Zahl zwischen 1 und %3d\n", fileMap.size());
-        System.out.print(">> ");
+        System.out.printf(">> Bitte Wählen sie eine Zahl zwischen 1 und %d\n", fileMap.size());
 
         Scanner cliReader = new Scanner(System.in);
         String input;
+        String result = null;
 
-        while (true) {
+        while (result == null) {
+            System.out.print(">> ");
             input = cliReader.next().trim().toLowerCase(); // ließ von der CommandLine
 
             //Exitbefehl zum Beenden des Programms.
@@ -188,17 +167,13 @@ public class GraphVisualizer {
             }
 
             //Ist die eingabe numerisch?
-            if (!input.matches("\\d+")) { //wenn nein frage nach einer Gültigen zahl.
-                System.out.println("Bitte geben seine eine Zahl ein");
-            } else if (!fileMap.containsKey(Integer.parseInt(input))) { // Fals eine falsche zahleingeben wurde
+            if (!input.matches("\\d+") || !fileMap.containsKey(Integer.parseInt(input))) { //wenn nein frage nach einer Gültigen zahl.
                 System.out.println("Bitte geben seine eine Zahl ein");
             } else {
-                return fileMap.get(Integer.parseInt(input)); // die Eingabe war eine Gültige zahl, welche einem Graphen zugeordnet werden kann.
+                result = fileMap.get(Integer.parseInt(input)); // die Eingabe war eine Gültige zahl, welche einem Graphen zugeordnet werden kann.
             }
-
-            System.out.print(">> ");
         }
-        return null;
+        return result;
     }
 
     /**
@@ -208,9 +183,7 @@ public class GraphVisualizer {
      * @return map of numbers and filenames
      */
     private static Map<Integer, String> printCommandLineMenu() {
-        //Set<String> files = listFilesUsingJavaIO(getTestResourcePath()+"graph_dateien");
         Set<String> files = listFilesUsingJavaIO(getTestResourcePath() + graphenArt);
-        //files.stream().sorted().forEach(System.out::println);
         Map<Integer, String> fileMap = new HashMap<>();
 
         System.out.printf("Im verzeichnis: resourcen\\" + graphenArt + " sind folgende Graphen vorhanden: \n");
@@ -223,5 +196,39 @@ public class GraphVisualizer {
         return fileMap;
     }
 
+    private static void runKruskal(){
+        System.out.println("TBD!");
+    }
 
+    /**
+     * Runs the Dijkstra algorithm and visualizes the path from start to end node.
+     * @param graphToVisulize graph to run dijkstra on
+     * @param startNode path start node
+     * @param endNode path end node
+     */
+    private static void runDijkstra(Graph graphToVisulize, String startNode, String endNode){
+        Dijkstra dijkstra = new Dijkstra(graphToVisulize, startNode);
+        dijkstra.calculateShortestPaths();
+        graphToVisulize.getNode(startNode).setAttribute("ui.style","fill-color: blue; size: 8px;");
+        graphToVisulize.getNode(endNode).setAttribute("ui.style","fill-color: green; size: 8px;");
+
+        List<String> path = dijkstra.getShortestPathTo(endNode);
+        for (int i = 0; i < path.size() - 1; i++) {
+            Node start = graphToVisulize.getNode(path.get(i));
+            Node end = graphToVisulize.getNode(path.get(i + 1));
+            start.getEdgeBetween(end).setAttribute("ui.style", "fill-color: red; size: 2px;");
+        }
+
+        org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
+        gsDijkstra.init(graphToVisulize);
+        gsDijkstra.setSource(graphToVisulize.getNode(startNode));
+        gsDijkstra.compute();
+        int result = dijkstra.getShortestPathCost(endNode);
+        double resultGs = gsDijkstra.getPathLength(graphToVisulize.getNode(endNode));
+
+        System.out.println((result == (int) resultGs));
+
+        System.out.println(dijkstra.getShortestPathCost(endNode));
+        System.out.println(path);
+    }
 }

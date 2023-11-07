@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.List;
 
 public class DijkstraTest {
@@ -44,8 +44,8 @@ public class DijkstraTest {
     }
 
     @Test
-    public void calculateShortestPathsSuccessWithComplexGraphUndirectedInputGraph() throws FileNotFoundException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/graph_dateien/graph09.grph", true);
+    public void calculateShortestPathsSuccessWithComplexGraphUndirectedInputGraph() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph09.grph", true);
 
         checkDijkstraResultTwoWay(graph, "a", "l");
     }
@@ -87,8 +87,8 @@ public class DijkstraTest {
     }
 
     @Test
-    public void calculateShortestPathsSuccessWithComplexGraphDirectedTwoPathsPossibleInputGraph() throws FileNotFoundException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/graph_dateien/graph04.grph", true);
+    public void calculateShortestPathsSuccessWithComplexGraphDirectedTwoPathsPossibleInputGraph() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph04.grph", true);
 
         checkDijkstraResultTwoWay(graph, "s", "v8");
     }
