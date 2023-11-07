@@ -262,24 +262,7 @@ public class DijkstraTest {
 
         testGraph = _testGraph;
     }
-
-
-    /**
-     * Check if the TargetNode is missing in the resulting List of Nodes.
-     * The test succued if the user try to reach a node, which isn't a node of the given graph,
-     * cause the Methode throws an IllegalArgumentException.
-     * @author FG
-     */
-    @Test
-    public void getShortestPathToFailMissingTargetNode_fg(){
-        Dijkstra testDij = new Dijkstra(this.testGraph,"v1");
-        try{
-            List<String> path = testDij.getShortestPathTo("v5");
-        }catch(IllegalArgumentException iea){
-            return;
-        }
-
-    }
+    
     /**
      * Check if the TargetNode is contained in the resulting List of Nodes.
      * @author FG
@@ -292,8 +275,6 @@ public class DijkstraTest {
         try{
             testDij.calculateShortestPaths();
             path = testDij.getShortestPathTo(targetNode);
-        }catch(IllegalArgumentException iae){
-            fail(iae.getMessage());
         }catch(Exception e){
             fail(e.getMessage());
         }
@@ -313,7 +294,7 @@ public class DijkstraTest {
             String targetNode = "v4";
             testDij.calculateShortestPaths();
         }catch(IllegalArgumentException iae){
-            assertTrue(iae.getMessage().equals("Preconditions unfulfilled"));
+            assertEquals("Preconditions unfulfilled", iae.getMessage());
         }catch(Exception e){
             fail(e.getMessage());
         }
@@ -331,7 +312,7 @@ public class DijkstraTest {
             String targetNode = "v4";
             testDij.calculateShortestPaths();
         }catch(IllegalArgumentException iae){
-            assertTrue(iae.getMessage().equals("Preconditions unfulfilled"));
+            assertEquals("Preconditions unfulfilled", iae.getMessage());
         }catch(Exception e){
             fail(e.getMessage());
         }
