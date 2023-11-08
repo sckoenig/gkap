@@ -8,10 +8,54 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class GraphUtilsTests {
+class GraphUtilsTests {
 
     @Test
-    public void hasNegativeEdgesFalse() {
+    void isDirectedTrue(){
+        Graph testGraph = new DefaultGraph("Testgraph");
+        testGraph.addNode("v1");
+        testGraph.addNode("v2");
+        testGraph.addEdge("e1", "v1", "v2", true);
+        testGraph.addEdge("e2", "v1", "v1", true);
+
+        assertTrue(GraphUtils.isDirected(testGraph));
+    }
+
+    @Test
+    void isDirectedFalse(){
+        Graph testGraph = new DefaultGraph("Testgraph");
+        testGraph.addNode("v1");
+        testGraph.addNode("v2");
+        testGraph.addEdge("e1", "v1", "v2", false);
+        testGraph.addEdge("e2", "v1", "v1", true);
+
+        assertFalse(GraphUtils.isDirected(testGraph));
+    }
+
+    @Test
+    void isUndirectedTrue(){
+        Graph testGraph = new DefaultGraph("Testgraph");
+        testGraph.addNode("v1");
+        testGraph.addNode("v2");
+        testGraph.addEdge("e1", "v1", "v2", false);
+        testGraph.addEdge("e2", "v1", "v1", false);
+
+        assertTrue(GraphUtils.isUndirected(testGraph));
+    }
+
+    @Test
+    void isUndirectedFalse(){
+        Graph testGraph = new DefaultGraph("Testgraph");
+        testGraph.addNode("v1");
+        testGraph.addNode("v2");
+        testGraph.addEdge("e1", "v1", "v2", false);
+        testGraph.addEdge("e2", "v1", "v1", true);
+
+        assertFalse(GraphUtils.isUndirected(testGraph));
+    }
+
+    @Test
+    void hasNegativeEdgesFalse() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
         testGraph.addNode("v2");
@@ -22,7 +66,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void hasNegativeEdgesTrueNoEdgeWeight() {
+    void hasNegativeEdgesTrueNoEdgeWeight() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
         testGraph.addNode("v2");
@@ -32,9 +76,8 @@ public class GraphUtilsTests {
         assertTrue(GraphUtils.hasNegativeEdgeWeightOrNone(testGraph));
     }
 
-
     @Test
-    public void hasNegativeEdgesTrueNegativeEdgeWeight() {
+    void hasNegativeEdgesTrueNegativeEdgeWeight() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
         testGraph.addNode("v2").addAttribute(GraphFormat.WEIGHT, 11);
@@ -44,7 +87,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void containsLoopTrue() {
+    void containsLoopTrue() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
         testGraph.addNode("v2");
@@ -55,7 +98,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void containsLoopFalse() {
+    void containsLoopFalse() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
         testGraph.addNode("v2");
@@ -66,7 +109,7 @@ public class GraphUtilsTests {
 
 
     @Test
-    public void isConnectedWithConnectedGraph() {
+    void isConnectedWithConnectedGraph() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
         testGraph.addNode("v2");
@@ -78,7 +121,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void isConnectedWithUnconnectedGraph() {
+    void isConnectedWithUnconnectedGraph() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
         testGraph.addNode("v2");
@@ -89,7 +132,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsSameGraphWithOutAttribute(){
+    void equalsSameGraphWithOutAttribute(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         testGraph1.addNode("v1");
         testGraph1.addNode("v2");
@@ -107,7 +150,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsSameGraphWithAttribute(){
+    void equalsSameGraphWithAttribute(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         testGraph1.addNode("v1").setAttribute(GraphFormat.ATTRIBUTE, 125);
         testGraph1.addNode("v2");
@@ -124,7 +167,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsDifferentGraphWithDifferentAttribute(){
+    void equalsDifferentGraphWithDifferentAttribute(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         testGraph1.addNode("v1").setAttribute(GraphFormat.ATTRIBUTE, 125);
         testGraph1.addNode("v2").setAttribute(GraphFormat.ATTRIBUTE, 124);
@@ -148,7 +191,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsDifferentGraphWithDifferentWeights(){
+    void equalsDifferentGraphWithDifferentWeights(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         testGraph1.addNode("v1");
         testGraph1.addNode("v2");
@@ -172,7 +215,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsDifferentGraphWithDifferentNodes(){
+    void equalsDifferentGraphWithDifferentNodes(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         testGraph1.addNode("v1");
         testGraph1.addNode("v2");
@@ -190,7 +233,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsDifferentGraphWithDifferentEdges(){
+    void equalsDifferentGraphWithDifferentEdges(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         testGraph1.addNode("v1");
         testGraph1.addNode("v2");
@@ -207,7 +250,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsWithDifferentID(){
+    void equalsWithDifferentID(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         Graph testGraph2 = new DefaultGraph("Testgraph2");
         assertFalse(GraphUtils.equals(testGraph1, testGraph2));
@@ -215,7 +258,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsWithNull(){
+    void equalsWithNull(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         assertFalse(GraphUtils.equals(testGraph1, null));
         assertFalse(GraphUtils.equals(null, testGraph1));
@@ -223,7 +266,7 @@ public class GraphUtilsTests {
     }
 
     @Test
-    public void equalsDifferentClass(){
+    void equalsDifferentClass(){
         Graph testGraph1 = new DefaultGraph("Testgraph");
         Graph testGraph2 = new MultiGraph("Multi");
         assertFalse(GraphUtils.equals(testGraph1, testGraph2));

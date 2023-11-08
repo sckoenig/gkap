@@ -8,10 +8,21 @@ import org.graphstream.graph.Node;
 
 import static gkap.aufgabe01.GraphFormat.WEIGHT;
 
+/**
+ * Utility Class that implements methods to characterize graphs.
+ */
 public class GraphUtils {
 
     private GraphUtils() {
         //utility
+    }
+
+    public static boolean isDirected(Graph graph){
+        return graph.getEdgeSet().stream().allMatch(Edge::isDirected);
+    }
+
+    public static boolean isUndirected(Graph graph){
+        return graph.getEdgeSet().stream().noneMatch(Edge::isDirected);
     }
 
     /**
@@ -26,45 +37,44 @@ public class GraphUtils {
     }
 
     /**
-     * Checks, if the given graph contains loop.
-     * @return true, if loops are found.
+     * Checks if the given graph contains loop.
+     * @return true, if loops are found, false otherwise
      */
     public static boolean containsLoops(Graph graph){
-        // Streams all edges and compares the source and target node. if they are equals, a loop is found. if number of found loops is greater 0, return true.
+        // Streams all edges and compares the source and target node. if they are equal, a loop is found. if number of found loops is greater 0, return true.
         return graph.getEdgeSet().stream().anyMatch(e -> e.getSourceNode().getId().equals(e.getTargetNode().getId()));
     }
 
     /**
      * Checks if the given graph has negative edge costs and if attribute weight exists
-     * @return true, if all edge costs are positive
+     * @return true, if all edge costs are positive, false otherwise
      */
     public static boolean hasNegativeEdgeWeightOrNone(Graph graph) {
         return graph.getEdgeSet().stream().anyMatch(e -> e.getAttribute(WEIGHT) == null || (int) e.getAttribute(WEIGHT) < 0.);
     }
 
     /**
-     * This methode compares the subject-graph to referencegraph.
-     * Based on the graph-ID, the Edgeset,Nodeset and Graph-Type it evaluates if the graphs are equal.
-     *
-     * @param ref - reference graph
-     * @param sub - subject graph
-     * @return true if graphtype, graph-ID, Egdeset and Nodeset are equals.
-     * @author FG
+     * Checks if two graphs are equal. Two graphs are considered equal, if they contain the same nodes and edges
+     * and equal attributes on each.
+     * @param ref reference graph
+     * @param sub subject graph
+     * @return true if equal, false otherwise
      */
     public static boolean equals(Graph ref, Graph sub) {
         if (ref == sub) return true; // identity
-        if (ref == null || sub == null) return false; // Schließe null aus.
-        if (sub.getClass() != ref.getClass()) return false;// stelle sicher, dass die graphen von der selben Klasse sind
+        if (ref == null || sub == null) return false; // not null
+        if (sub.getClass() != ref.getClass()) return false;// same class
 
-        if (!sub.getId().equals(ref.getId())) return false; // Haben die graphen die selbe ID?
-        if (sub.getEdgeCount() != ref.getEdgeCount()) return false; // Haben sie gleich viele Kanten?
-        if (sub.getNodeCount() != ref.getNodeCount()) return false; // Haben sie gleich viele Knoten
+        if (!sub.getId().equals(ref.getId())) return false; // must have same id
+        if (sub.getEdgeCount() != ref.getEdgeCount()) return false; // same edge count
+        if (sub.getNodeCount() != ref.getNodeCount()) return false; // same node count
 
+        /* check nodes */
         boolean equalNodes = sub.getNodeSet().stream().allMatch(node -> {
             Node nodeInRef = ref.getNode(node.getId());
             return nodeInRef != null && areNodeAttributesEqual(node, nodeInRef);
         });
-
+        /* check edges */
         boolean equalEdges = sub.getEdgeSet().stream().allMatch(edge -> {
             Edge edgeInRef = ref.getEdge(edge.getId());
             return edgeInRef != null && areEdgeWeightsEqual(edge, edgeInRef);
@@ -88,6 +98,6 @@ public class GraphUtils {
         if (subWeight != null && refWeight != null){
             return (int) subWeight == (int) refWeight;
         }
-        return subWeight == null && refWeight == null;
+        return sub.isDirected() == ref.isDirected() && subWeight == null && refWeight == null;
     }
 }

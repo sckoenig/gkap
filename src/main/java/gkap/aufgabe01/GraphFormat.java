@@ -13,7 +13,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reader and Writer for .grph files that follow the following format:
+ * Utility Class for .grph files that follow the following format:
  * ("#directed:",name) | ("#undirected:",name) ;
  * node1[":"attr1],[{" "}"-"{" "}node2,[":"attr2],[" "{" "}"("edge")"],["::"weight]],{" "}";";
  */
@@ -23,7 +23,7 @@ public class GraphFormat {
         //utility
     }
 
-    /* Pattern matching graph format */
+    /* Pattern for .grph format */
     public static final String GRAPH_HEADER = "#(undirected|directed):(.+);";
     public static final String GRAPH_LINE = "([\\p{L}\\d_]+)(:(\\d+))?" +  //node1[":"attr1]
             "(\\s*-\\s*([\\p{L}\\d_]+)(:(\\d+))?)?" +               //[{" "}"-"{" "}node2,[":"attr2]
@@ -48,14 +48,15 @@ public class GraphFormat {
     private static final String LABEL = "ui.label";
 
     /**
-     * Returns a graphstream graph from a .grph file. On multiple edges between two nodes, only smallest cost edge remains.
+     * Returns a graphstream graph from a .grph file. If simpleGraph is true, the graph is read as a simple graph
+     * by ignoring loops and multiple edges (the smallest cost edge remains).
      * Nodes are assigned default attribute of 0 if none is provided.
      * Egdes are assigned default weight of 0 and a unique id if none is provided.
      *
-     * @param filepath path to .grph file, must not be null
-     * @param simpleGraph is true a defaultGraph is used, otherwise a Multigraph is used
-     * @return graphstream graph
-     * @throws FileNotFoundException if filepath does not exist
+     * @param filepath path to .grph file, must not be null or empty
+     * @param simpleGraph true to read as simple graph, false otherwise
+     * @return graph
+     * @throws IOException on I/O Error
      */
     public static Graph readFromFile(String filepath, boolean simpleGraph) throws IOException {
         if (filepath == null || filepath.isEmpty()) {
@@ -93,11 +94,12 @@ public class GraphFormat {
     }
 
     /**
-     * Adds matched data to the graph.
+     * Adds a line of matched data to the graph.
      *
      * @param graph    graph
      * @param matcher  matcher that matched data
      * @param directed whether the graph is directed or not
+     * @param simpleGraph whether the data should be processed as a simple graph or not
      */
     private static void processGraphLine(Graph graph, Matcher matcher, boolean directed, boolean simpleGraph) {
         String node1 = matcher.group(NODE_START);
@@ -119,7 +121,7 @@ public class GraphFormat {
      * Adds a node to the graph. If its ID is already known, its not added.
      *
      * @param graph     graph to add
-     * @param name      name of the node, must be unique id
+     * @param name      name of the node
      * @param attribute node attribute
      * @return new added Node or the already existing node with that ID.
      */
@@ -145,6 +147,7 @@ public class GraphFormat {
      * @param edge       edge name
      * @param edgeWeight edge weight string
      * @param directed   whether edge is directed or not.
+     * @param simpleGraph whether the edge should be processed for simple graph or not
      */
     private static void addEdge(Graph graph, Node startNode, Node endNode, String edge, String edgeWeight, boolean directed, boolean simpleGraph) {
         /* assign default values if none are provided */
@@ -179,13 +182,16 @@ public class GraphFormat {
     /**
      * Parses a given graph to the .grph format and writes it to file
      *
-     * @param graph given graph to be parsed
+     * @param graph graph to be parsed, must not be null
+     * @param filepath filepath to write the file to
      * @throws IOException on I/O Error
      */
     public static void writeToFile(Graph graph, String filepath) throws IOException,IllegalArgumentException {
         if (graph == null) throw new IllegalArgumentException();
-        boolean directed = graph.getEdgeSet().stream().allMatch(Edge::isDirected);
-        boolean undirected = graph.getEdgeSet().stream().noneMatch(Edge::isDirected);
+
+        /* check direction */
+        boolean directed = GraphUtils.isDirected(graph);
+        boolean undirected = GraphUtils.isUndirected(graph);
         if (!directed && !undirected) throw new IllegalArgumentException(); //gemischter Graph
 
         String graphName = graph.getId();

@@ -2,6 +2,7 @@ package gkap.aufgabe01;
 
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.DefaultGraph;
+import org.graphstream.graph.implementations.MultiGraph;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -10,12 +11,18 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.util.List;
 
-public class DijkstraTest {
+class DijkstraTest {
 
     private Graph testGraph; //2023-11-04: FG: ein einfacher Graph für die Tests getShortestPathToFailMissingTargetNode, getShortestPathToSuccess
 
+    /* Test 3: Dijkstra Algorithm */
+
+    /**
+     * ÄK1 (1): Graph with one node.
+     * Expected Behavior: terminates, node has distance of 0
+     */
     @Test
-    public void calculateShortestPathsSuccessOneNode() {
+    void calculateShortestPathsSuccessOneNode() {
         Graph graph = new DefaultGraph("oneNode");
         graph.addNode("v1");
 
@@ -25,8 +32,12 @@ public class DijkstraTest {
         assertEquals(0, path);
     }
 
+    /**
+     * ÄK1 (2): Unidirected Graph with several nodes and edges.
+     * Expected Behavior: calculates shortest paths to every node from starting node.
+     */
     @Test
-    public void calculateShortestPathsSuccessWithComplexGraphUndirected() {
+    void calculateShortestPathsSuccessWithComplexGraphUndirected() {
         Graph graph = new DefaultGraph("testgraph");
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -43,58 +54,12 @@ public class DijkstraTest {
         checkDijkstraResultTwoWay(graph, "0", "6");
     }
 
+    /**
+     * ÄK1 (2): Directed Graph with several nodes and edges.
+     * Expected Behavior: calculates shortest paths to every node from starting node.
+     */
     @Test
-    public void calculateShortestPathsSuccessWithComplexGraphUndirectedInputGraph() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph05.grph", true);
-
-        checkDijkstraResultTwoWay(graph, "v1", "v7");
-    }
-
-    @Test
-    public void calculateShortestPathsSuccessWithComplexGraphUndirectedTwoPathsPossible() {
-        Graph graph = new DefaultGraph("testgraph");
-        graph.setStrict(false);
-        graph.setAutoCreate(true);
-        graph.addEdge("e1", "0", "1").addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e2", "1", "3").addAttribute(GraphFormat.WEIGHT, 80);
-        graph.addEdge("e3", "0", "2").addAttribute(GraphFormat.WEIGHT, 30);
-        graph.addEdge("e4", "2", "3").addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e5", "3", "6").addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e6", "1", "4").addAttribute(GraphFormat.WEIGHT, 30);
-        graph.addEdge("e7", "4", "5").addAttribute(GraphFormat.WEIGHT, 10);
-        graph.addEdge("e8", "5", "x").addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e9", "6", "x").addAttribute(GraphFormat.WEIGHT, 10);
-
-        checkDijkstraResultTwoWay(graph, "0", "x");
-    }
-
-    @Test
-    public void calculateShortestPathsSuccessWithComplexGraphDirectedTwoPathsPossible() {
-        Graph graph = new DefaultGraph("testgraph");
-        graph.setStrict(false);
-        graph.setAutoCreate(true);
-        graph.addEdge("e1", "s", "1", true).addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e2", "1", "3", true).addAttribute(GraphFormat.WEIGHT, 80);
-        graph.addEdge("e3", "0", "2", true).addAttribute(GraphFormat.WEIGHT, 30);
-        graph.addEdge("e4", "2", "3", true).addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e5", "3", "6", true).addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e6", "1", "4", true).addAttribute(GraphFormat.WEIGHT, 30);
-        graph.addEdge("e7", "4", "5", true).addAttribute(GraphFormat.WEIGHT, 10);
-        graph.addEdge("e8", "5", "x", true).addAttribute(GraphFormat.WEIGHT, 20);
-        graph.addEdge("e9", "6", "x", true).addAttribute(GraphFormat.WEIGHT, 10);
-
-        checkDijkstraResultTwoWay(graph, "s", "x");
-    }
-
-    @Test
-    public void calculateShortestPathsSuccessWithComplexGraphDirectedTwoPathsPossibleInputGraph() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph04.grph", true);
-
-        checkDijkstraResultTwoWay(graph, "s", "v8");
-    }
-
-    @Test
-    public void calculateShortestPathsSuccessWithComplexGraphDirected() {
+    void calculateShortestPathsSuccessWithComplexGraphDirected() {
         Graph graph = new DefaultGraph("testgraph");
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -111,8 +76,14 @@ public class DijkstraTest {
         checkDijkstraResultTwoWay(graph, "0", "6");
     }
 
+
+    /**
+     * ÄK1 (3): Graph with one unreachable Node.
+     * Expected Behavior: calculates shortest paths to every node from starting node. Unreachable Node should have a distance
+     * of Integer.MAX_VALUE and an empty path.
+     */
     @Test
-    public void calculateShortestPathsSuccessWithUnreachableNodes() {
+    void calculateShortestPathsSuccessWithUnreachableNodes() {
         Graph graph = new DefaultGraph("testgraph");
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -132,54 +103,40 @@ public class DijkstraTest {
     }
 
     /**
-     * Check if the TargetNode is missing in the resulting List of Nodes.
-     * The test succued if the user try to reach a node, which isn't a node of the given graph,
-     * cause the Methode throws an IllegalArgumentException.
-     *
-     * @author FG
+     * ÄK2 (1): Graph with multiple edge.
+     * Expected Behavior: terminates and calculates a path for reachable nodes.
      */
     @Test
-    public void getShortestPathToFailMissingTargetNode() {
-        Dijkstra testDij = new Dijkstra(this.testGraph, "v1");
-
-        assertThrows(IllegalArgumentException.class, () -> testDij.getShortestPathTo("v5"));
-    }
-
-    /**
-     * Check if the TargetNode is contained in the resulting List of Nodes.
-     *
-     * @author FG
-     */
-    @Test
-    public void getShortestPathToSuccess() {
-        String startNode = "v1";
-        Dijkstra testDij = new Dijkstra(testGraph, startNode);
-        String targetNode = "v4";
-        List<String> path = null;
-        try {
-            testDij.calculateShortestPaths();
-            path = testDij.getShortestPathTo(targetNode);
-        } catch (Exception e) {
-            fail(e.getMessage());
-        }
-        assertTrue(path.contains(startNode));
-        assertTrue(path.contains(targetNode));
-    }
-
-    @Test
-    public void dijkstraInitializingFailStartNodeNotInGraph() {
-        Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
+    void calculateShortestPathsSuccessGraphMultipleEdge() {
+        Graph simpleTestGraph = new MultiGraph("simpleTestGraph");
+        simpleTestGraph.setStrict(false);
+        simpleTestGraph.setAutoCreate(true);
         simpleTestGraph.addNode("v1").addAttribute("weight", 1);
         simpleTestGraph.addNode("v2");
         simpleTestGraph.addNode("v3");
-        simpleTestGraph.addEdge("e1", "v1", "v2");
-        simpleTestGraph.addEdge("e2", "v2", "v3");
+        simpleTestGraph.addNode("v4");
+        simpleTestGraph.addNode("v5");
+        simpleTestGraph.addEdge("e1", "v1", "v2").addAttribute("weight", 1);
+        simpleTestGraph.addEdge("e2", "v2", "v3").addAttribute("weight", 2);
+        simpleTestGraph.addEdge("e3", "v2", "v3").addAttribute("weight", 5);
+        simpleTestGraph.addEdge("e4", "v3", "v4").addAttribute("weight", 2);
+        simpleTestGraph.addEdge("e5", "v4", "v5").addAttribute("weight", 17);
+        Dijkstra dijkstra = new Dijkstra(simpleTestGraph, "v1");
+        dijkstra.calculateShortestPaths();
 
-        assertThrows(IllegalArgumentException.class, () -> new Dijkstra(simpleTestGraph, "v7"));
+        assertEquals(0, dijkstra.getShortestPathCost("v1"));
+        assertNotEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v2"));
+        assertNotEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v3"));
+        assertNotEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v4"));
+        assertNotEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v5"));
     }
 
+    /**
+     * ÄK2 (2): unconnected Graph.
+     * Expected Behavior: terminates, calculates a path to reachable nodes.
+     */
     @Test
-    public void dijkstraInitializingSuccessGraphNotConnected() {
+    void calculateShortestPathsSuccessGraphNotConnected() {
         Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
         simpleTestGraph.setStrict(false);
         simpleTestGraph.setAutoCreate(true);
@@ -197,10 +154,87 @@ public class DijkstraTest {
         assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v4"));
         assertEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v5"));
         assertTrue(dijkstra.getShortestPathTo("v5").isEmpty());
+        assertNotEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v1"));
+        assertNotEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v2"));
+        assertNotEquals(Integer.MAX_VALUE, dijkstra.getShortestPathCost("v3"));
     }
 
+    /**
+     * ÄK3: Negative Edge Weight.
+     * Expected Behavior: Initializing Dijkstra object should throw Exception for failed precondition.
+     */
     @Test
-    public void getShortestPathCostFailTargetNotInGraph() {
+    void initializingDijkstraFailNegativEdgeWeight(){
+        testGraph.getEdge("e1").setAttribute(GraphFormat.WEIGHT,-1);
+        assertThrows(IllegalArgumentException.class, () -> new Dijkstra(testGraph,"v1"));
+    }
+
+    /**
+     * ÄK4: Startnode not in graph
+     * Expected Behavior: Initializing Dijkstra object should throw Exception for failed precondition.
+     */
+    @Test
+    void initializingDijkstraFailStartNodeUnknown(){
+        assertThrows(IllegalArgumentException.class, () -> new Dijkstra(testGraph,"xxx"));
+    }
+
+
+    /* Test 4: Retrieving path after Dijkstra Algorithm */
+
+    /**
+     * ÄK1: Target node in Graph
+     * Expected Behavior: Return shortest path as list.
+     */
+    @Test
+    void getShortestPathToSuccess() {
+        String startNode = "v1";
+        Dijkstra testDij = new Dijkstra(testGraph, startNode);
+        String targetNode = "v4";
+        List<String> path = null;
+        try {
+            testDij.calculateShortestPaths();
+            path = testDij.getShortestPathTo(targetNode);
+        } catch (Exception e) {
+            fail(e.getMessage());
+        }
+        assertTrue(path.contains(startNode));
+        assertTrue(path.contains(targetNode));
+    }
+
+    /**
+     * ÄK2: Target node unreachbale
+     * Expected Behavior: Retrieved path should be empty.
+     */
+    @Test
+    void getShortestPathToFailTargetNodeUnreachbale() {
+        Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
+        simpleTestGraph.setStrict(false);
+        simpleTestGraph.setAutoCreate(true);
+        simpleTestGraph.addNode("v1");
+        simpleTestGraph.addNode("v2");
+        Dijkstra testDij = new Dijkstra(this.testGraph, "v1");
+        assertTrue(testDij.getShortestPathTo("v2").isEmpty());
+    }
+
+    /**
+     * ÄK3: Target node not in Graph
+     * Expected Behavior: Retrieving path should throw Exception for failed precondition.
+     */
+    @Test
+    void getShortestPathToFailTargetNodeNotInGraph() {
+        Dijkstra testDij = new Dijkstra(this.testGraph, "v1");
+        assertThrows(IllegalArgumentException.class, () -> testDij.getShortestPathTo("v5"));
+    }
+
+    /* Test 5: Retrieve shortest path cost after Dijkstra Algorithm
+    * Note: ÄK1 (success) and ÄK2 (unreachable target node) are already tested in Test 3: ÄK1 and ÄK2 */
+
+    /**
+     * ÄK3: Target node not in graph
+     * Expected Behavior: Retrieving path cost should throw Exception for failed precondition.
+     */
+    @Test
+    void getShortestPathCostFailTargetNotInGraph() {
         Graph simpleTestGraph = new DefaultGraph("simpleTestGraph");
         simpleTestGraph.addNode("v1").addAttribute("weight", 1);
         simpleTestGraph.addNode("v2");
@@ -212,8 +246,28 @@ public class DijkstraTest {
         assertThrows(IllegalArgumentException.class, () -> testDijkstra.getShortestPathCost("v4"));
     }
 
+    /* Given Example Graphs */
 
+    @Test
+    void calculateShortestPathsSuccessWithExampleGraph05() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph05.grph", true);
 
+        checkDijkstraResultTwoWay(graph, "v1", "v7");
+    }
+
+    @Test
+    void calculateShortestPathsSuccessWithExampleGraph04() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph04.grph", true);
+
+        checkDijkstraResultTwoWay(graph, "s", "v8");
+    }
+
+    @Test
+    void calculateShortestPathsSuccessWithExampleGraph08() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph08.grph", true);
+
+        checkDijkstraResultTwoWay(graph, "v1", "v8");
+    }
 
 
     /* utility methods */
@@ -226,12 +280,12 @@ public class DijkstraTest {
      * @param node1 node
      * @param node2 node
      */
-    private void checkDijkstraResultTwoWay(Graph graph, String node1, String node2) {
+    void checkDijkstraResultTwoWay(Graph graph, String node1, String node2) {
         checkDijkstraResult(graph, node1, node2);
         checkDijkstraResult(graph, node2, node1);
     }
 
-    private void checkDijkstraResult(Graph graph, String startNode, String targetNode) {
+    void checkDijkstraResult(Graph graph, String startNode, String targetNode) {
         org.graphstream.algorithm.Dijkstra gsDijkstra = new org.graphstream.algorithm.Dijkstra(org.graphstream.algorithm.Dijkstra.Element.EDGE, null, "weight");
         gsDijkstra.init(graph);
         gsDijkstra.setSource(graph.getNode(startNode));
@@ -250,13 +304,11 @@ public class DijkstraTest {
     }
 
     /**
-     * Preparation Methode, which ist execute before each single test,
+     * Preparation Methode, which is executed before each test,
      * Prepares a simple Graph.
-     *
-     * @author FG
      */
     @BeforeEach
-    private void createTestGraph() {
+    void createTestGraph() {
         Graph _testGraph = new DefaultGraph("TestGraph");
         _testGraph.addNode("v1");
         _testGraph.addNode("v2");
@@ -267,61 +319,6 @@ public class DijkstraTest {
         _testGraph.addEdge("e3", "v3", "v4").addAttribute(GraphFormat.WEIGHT, 1);
 
         testGraph = _testGraph;
-    }
-    
-    /**
-     * Check if the TargetNode is contained in the resulting List of Nodes.
-     * @author FG
-     */
-    @Test
-    public void getShortestPathToSuccessFoundTargetNode(){
-        Dijkstra testDij = new Dijkstra(testGraph,"v1");
-        String targetNode = "v4";
-        List<String> path=null ;
-        try{
-            testDij.calculateShortestPaths();
-            path = testDij.getShortestPathTo(targetNode);
-        }catch(Exception e){
-            fail(e.getMessage());
-        }
-        assertTrue(path.contains(targetNode));
-    }
-
-    /**
-     * Tests the Behavior of Dijkstra Object, given the case, the graph contains a loop.
-     * Expected Behavior: Dijkstra Objekt, methode calculateShortestPaths should throws a certain Exception.
-     */
-    @Test
-    public void calculateShortestPathsFailContainsLoop(){
-
-        try{
-            testGraph.addEdge("loop","v1","v1").addAttribute(GraphFormat.WEIGHT,1);
-            Dijkstra testDij = new Dijkstra(testGraph,"v1");
-            String targetNode = "v4";
-            testDij.calculateShortestPaths();
-        }catch(IllegalArgumentException iae){
-            assertEquals("Preconditions unfulfilled", iae.getMessage());
-        }catch(Exception e){
-            fail(e.getMessage());
-        }
-  }
-
-    /**
-     * Tests the Behavior of Dijkstra Object, given the case, the graph contains negativ edge weight.
-     * Expected Behavior: Dijkstra Objekt, methode calculateShortestPaths should throw a certain Exception.
-     */
-    @Test
-    public void calculateShortestPathsFailNegativEdgeWeight(){
-        try{
-            testGraph.getEdge("e1").setAttribute(GraphFormat.WEIGHT,-1);
-            Dijkstra testDij = new Dijkstra(testGraph,"v1");
-            String targetNode = "v4";
-            testDij.calculateShortestPaths();
-        }catch(IllegalArgumentException iae){
-            assertEquals("Preconditions unfulfilled", iae.getMessage());
-        }catch(Exception e){
-            fail(e.getMessage());
-        }
     }
 
 }

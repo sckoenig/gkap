@@ -9,6 +9,10 @@ import java.util.*;
 import static gkap.aufgabe01.GraphFormat.WEIGHT;
 import static gkap.aufgabe01.GraphUtils.*;
 
+/**
+ * Implements the Dijkstra Algorithm, that finds the shortest path from a starting node to each reachable node
+ * in a graph if run on a simple graph with non-negative edge weights.
+ */
 public class Dijkstra {
 
     private final Graph graph;
@@ -17,6 +21,13 @@ public class Dijkstra {
     private final HashMap<String, Integer> distance;
     private final Set<Node> unhandledNodes;
 
+    /**
+     * Initializes the Dijkstra Algorithm with the given graph and the starting node.
+     * The Algorithm only returns optimal paths, if the graph given is a simple graph.
+     *
+     * @param graph     graph, must have no negative edge weights
+     * @param startNode start node, must be part of the given graph.
+     */
     public Dijkstra(Graph graph, String startNode) {
         checkPreconditions(graph, startNode);
         this.graph = graph;
@@ -28,6 +39,9 @@ public class Dijkstra {
         initializeDataStructures();
     }
 
+    /**
+     * Initializes the distance, predecessors and unhandledNodes data structures.
+     */
     private void initializeDataStructures() {
         for (Node node : graph.getNodeSet()) {
             if (!node.getId().equals(startNode)) {
@@ -41,10 +55,10 @@ public class Dijkstra {
     }
 
     /**
-     * Gets the cost of the shortest Path between starting node and target node.
+     * Returns the cost of the shortest Path between starting node and target node.
      *
-     * @param targetNode target node
-     * @return cost or Integer.MAX_VALUE if taget node is unreachable
+     * @param targetNode target node, must be part of the given graph
+     * @return cost of path or Integer.MAX_VALUE if taget node is unreachable
      */
     public int getShortestPathCost(String targetNode) {
         if (graph.getNode(targetNode) == null) throw new IllegalArgumentException("Target Node not in Graph");
@@ -52,12 +66,12 @@ public class Dijkstra {
     }
 
     /**
-     * Gets the path between starting node and target node in form of a list.
+     * Returns the path between starting node and target node in form of a list.
      *
-     * @param targetNode target node
+     * @param targetNode target node, must be part of the given graph
      * @return list of nodes or empty list if target node is unreachable
      */
-    public List<String> getShortestPathTo(String targetNode) throws IllegalArgumentException{
+    public List<String> getShortestPathTo(String targetNode) throws IllegalArgumentException {
         if (graph.getNode(targetNode) == null) throw new IllegalArgumentException("Target Node not in Graph");
 
         List<String> path = new ArrayList<>();
@@ -107,7 +121,8 @@ public class Dijkstra {
 
     /**
      * Checks the Dijkstra preconditions.
-     * @param graph graph to check
+     *
+     * @param graph     graph to check
      * @param startNode node where dijkstra starts
      */
     private void checkPreconditions(Graph graph, String startNode) {
@@ -131,7 +146,8 @@ public class Dijkstra {
 
     /**
      * Chooses the next node to visit.
-     * @return next Node
+     *
+     * @return next Node or null, if no node is left
      */
     private Node chooseNextNode() {
         return Collections.min(unhandledNodes, (o1, o2) -> distance.get(o1.getId()).compareTo(distance.get(o2.getId())));

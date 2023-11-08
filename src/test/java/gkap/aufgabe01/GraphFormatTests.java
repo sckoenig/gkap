@@ -6,7 +6,6 @@ import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.junit.jupiter.api.Test;
-import scala.util.parsing.combinator.testing.Str;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -15,13 +14,12 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class GraphFormatTests {
+class GraphFormatTests {
 
     private String getTestResourcePath() {
         Path resourceDirectory = Paths.get("src", "test", "resources");
@@ -35,116 +33,14 @@ public class GraphFormatTests {
         return absolutePath + "/";
     }
 
-    /* READ FILE */
-    @Test
-    public void readFromFileFailWithTypoInEdge() throws IOException {
-        Graph ref = new DefaultGraph("edgeTypo");
-        ref.setStrict(false);
-        ref.setAutoCreate(true);
-        ref.addNode("g").setAttribute(GraphFormat.ATTRIBUTE, 0);
-        ref.addNode("h").setAttribute(GraphFormat.ATTRIBUTE, 0);
-        ref.addEdge("edge6", "g", "h").setAttribute(GraphFormat.WEIGHT, 0);
-        Graph test = GraphFormat.readFromFile(getTestResourcePathMac() + "graphWithTypoInEdge.grph", true);
-
-        assertTrue(GraphUtils.equals(ref, test));
-    }
-
-    @Test
-    public void readFromFileSuccessSimpleGraphNoWeightsUndirected() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoop.grph", true);
-        assertEquals(2, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertTrue(test.getNode("1").hasEdgeBetween("2"));
-        assertTrue(test.getNode("1").hasEdgeBetween("3"));
-        assertFalse(test.getNode("2").hasEdgeBetween("2"));
-    }
-
-    @Test
-    public void readFromFileSuccessSimpleGraphNoWeightsDirected() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoop.grph", true);
-        assertEquals(3, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertTrue(test.getNode("1").hasEdgeBetween("2"));
-        assertTrue(test.getNode("1").hasEdgeBetween("3"));
-        assertFalse(test.getNode("2").hasEdgeBetween("2"));
-    }
-
-    @Test
-    public void readFromFileSuccessNotSimpleGraphNoWeightsDirected() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoop.grph", false);
-        assertEquals(6, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertEquals(3, test.getNode("1").getLeavingEdgeSet().size());
-        assertEquals(3, test.getNode("2").getLeavingEdgeSet().size());
-        assertEquals(0, test.getNode("3").getLeavingEdgeSet().size());
-        assertEquals(1, test.getNode("3").getEnteringEdgeSet().size());
-    }
-
-    @Test
-    public void readFromFileSuccessNotSimpleGraphNoWeightsUndirected() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoop.grph", false);
-        assertEquals(6, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertEquals(5, test.getNode("1").getEdgeSet().size());
-        assertEquals(5, test.getNode("2").getEdgeSet().size());
-        assertEquals(1, test.getNode("3").getEdgeSet().size());
-    }
-
-    @Test
-    public void readFromFileSuccessNotSimpleGraphUndirectedWeights() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
-        assertEquals(6, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertEquals(5, test.getNode("1").getEdgeSet().size());
-        assertEquals(5, test.getNode("2").getEdgeSet().size());
-        assertEquals(1, test.getNode("3").getEdgeSet().size());
-    }
-
-    @Test
-    public void readFromFileSuccessNotSimpleGraphDirectedWeights() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
-        assertEquals(6, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertEquals(5, test.getNode("1").getEdgeSet().size());
-        assertEquals(5, test.getNode("2").getEdgeSet().size());
-        assertEquals(1, test.getNode("3").getEdgeSet().size());
-    }
-
-    @Test
-    public void readFromFileSuccessSimpleGraphUndirectedWeights() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
-        assertEquals(2, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertEquals(2, test.getNode("1").getEdgeSet().size());
-        assertEquals(1, test.getNode("2").getEdgeSet().size());
-        assertEquals(1, test.getNode("3").getEdgeSet().size());
-        assertEquals(20, (int) test.getNode("1").getEdgeBetween("2").getAttribute(GraphFormat.WEIGHT));
-    }
-
-    @Test
-    public void readFromFileSuccessSimpleGraphDirectedWeights() throws IOException {
-        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
-        assertEquals(3, test.getEdgeCount());
-        assertEquals(3, test.getNodeCount());
-        assertEquals(2, test.getNode("1").getLeavingEdgeSet().size());
-        assertEquals(1, test.getNode("2").getLeavingEdgeSet().size());
-        assertEquals(0, test.getNode("3").getLeavingEdgeSet().size());
-
-        Edge edge1_2 = test.getEdge("e2");
-        Edge edge2_1 = test.getEdge("e3");
-        assertNotNull(edge1_2);
-        assertNotNull(edge2_1);
-        assertEquals(20, (int) edge1_2.getAttribute(GraphFormat.WEIGHT));
-        assertEquals(30, (int) edge2_1.getAttribute(GraphFormat.WEIGHT));
-    }
+    /* Test 1: Read graph from file */
 
     /**
-     * Format richtig ohne optionale Daten
-     *
-     * @author FG
+     * ÄK1: Simple Graph with no optional fields.
+     * Expected Behavior: Creates a Graph in which all nodes and edges have the default attribute "0".
      */
     @Test
-    public void readFromFileSuccessCorrectGraphWithOutOptions() {
+    void readFromFileSuccessCorrectGraphWithOutOptions() {
         /*
         v1-v2;
         v2-v3;
@@ -188,12 +84,11 @@ public class GraphFormatTests {
     }
 
     /**
-     * Tests if the GraphFile with all Options is parsed correctly
-     *
-     * @author FG
+     * ÄK2: Simple Graph with optional fields.
+     * Expected Behavior: Creates a Graph in which all nodes and edges have their given attribute.
      */
     @Test
-    public void readFromFileSuccessGraphWithOptions() {
+    void readFromFileSuccessGraphWithOptions() {
 
    /*
         #undirected:TestGraph_FormatRichtig_ohneOptionen;
@@ -225,26 +120,146 @@ public class GraphFormatTests {
         assertTrue(GraphUtils.equals(refGraph, testGraph), "Graphen sind Ungleich!");
     }
 
+
     /**
-     * Tests if the reading methodes throwns an IllegalArgumentException, if the header ist broken.
-     *
-     * @author FG
+     * ÄK3 (1): Directed Graph with multiple edges and loops read as simple graph.
+     * Expected Behavior: Reads graph as simple graph, meaning loops and multiple edges are ignored, inverse edges are kept.
      */
     @Test
-    public void readFromFileFailReadBrokenHeader() {
-        String testfilePfad = getTestResourcePath() + "testfile_GraphFormat_wrong_Header.grph";
-
-        try {
-            GraphFormat.readFromFile(testfilePfad, true);
-        } catch (IOException fnfe) {
-            fail("TestDatei Nicht Gefunden!");
-        } catch (IllegalArgumentException iae) {
-            //Test erfolgreich.
-        }
+    void readFromFileSuccessSimpleGraphNoWeightsDirected() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoop.grph", true);
+        assertEquals(3, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertTrue(test.getNode("1").hasEdgeBetween("2"));
+        assertTrue(test.getNode("1").hasEdgeBetween("3"));
+        assertFalse(test.getNode("2").hasEdgeBetween("2"));
     }
 
+    /**
+     * ÄK3 (1): Directed Graph with multiple edges and loops read as simple graph with weights.
+     * Expected Behavior: Reads graph as simple graph, meaning loops and multiple edges are ignored, inverse edges are kept.
+     * Edge with smallest weight is kept.
+     */
     @Test
-    public void readFromFileFailTypoInNodeAttributeSyntax() throws IOException {
+    void readFromFileSuccessSimpleGraphDirectedWeights() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
+        assertEquals(3, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(2, test.getNode("1").getLeavingEdgeSet().size());
+        assertEquals(1, test.getNode("2").getLeavingEdgeSet().size());
+        assertEquals(0, test.getNode("3").getLeavingEdgeSet().size());
+
+        Edge edge1_2 = test.getEdge("e2");
+        Edge edge2_1 = test.getEdge("e3");
+        assertNotNull(edge1_2);
+        assertNotNull(edge2_1);
+        assertEquals(20, (int) edge1_2.getAttribute(GraphFormat.WEIGHT));
+        assertEquals(30, (int) edge2_1.getAttribute(GraphFormat.WEIGHT));
+    }
+
+    /**
+     * ÄK3 (2): Undirected Graph with multiple edges and loops read as simple graph with weights.
+     * Expected Behavior: Reads graph as simple graph, meaning loops and multiple edges are ignored.
+     * Edge with smallest weight is kept.
+     */
+    @Test
+    void readFromFileSuccessSimpleGraphUndirectedWeights() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", true);
+        assertEquals(2, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(2, test.getNode("1").getEdgeSet().size());
+        assertEquals(1, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+        assertEquals(20, (int) test.getNode("1").getEdgeBetween("2").getAttribute(GraphFormat.WEIGHT));
+    }
+
+    /**
+     * ÄK3 (2): Undirected Graph with multiple edges and loops read as simple graph.
+     * Expected Behavior: Reads graph as simple graph, meaning loops and multiple edges are ignored.
+     */
+    @Test
+    void readFromFileSuccessSimpleGraphUndirectedNoWeights() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoop.grph", true);
+        assertEquals(2, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertTrue(test.getNode("1").hasEdgeBetween("2"));
+        assertTrue(test.getNode("1").hasEdgeBetween("3"));
+        assertFalse(test.getNode("2").hasEdgeBetween("2"));
+    }
+
+    /**
+     * ÄK4 (1): Directed Graph with multiple edges and loops not read as simple graph.
+     * Expected Behavior: Reads graph with all edges.
+     */
+    @Test
+    void readFromFileSuccessNotSimpleGraphDirectedNoWeights() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoop.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(3, test.getNode("1").getLeavingEdgeSet().size());
+        assertEquals(3, test.getNode("2").getLeavingEdgeSet().size());
+        assertEquals(0, test.getNode("3").getLeavingEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEnteringEdgeSet().size());
+    }
+
+    /**
+     * ÄK4 (1): Directed Graph with multiple edges and loops with weights not read as simple graph.
+     * Expected Behavior: Reads graph with all edges.
+     */
+    @Test
+    void readFromFileSuccessNotSimpleGraphDirectedWeights() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphDirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(5, test.getNode("1").getEdgeSet().size());
+        assertEquals(5, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+    }
+
+    /**
+     * ÄK4 (2): Undirected Graph with multiple edges and loops not read as simple graph.
+     * Expected Behavior: Reads graph with all edges.
+     */
+    @Test
+    void readFromFileSuccessNotSimpleGraphNoWeightsUndirected() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoop.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(5, test.getNode("1").getEdgeSet().size());
+        assertEquals(5, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+    }
+
+    /**
+     * ÄK4 (2): Undirected Graph with multiple edges and loops with weights not read as simple graph.
+     * Expected Behavior: Reads graph with all edges.
+     */
+    @Test
+    void readFromFileSuccessNotSimpleGraphUndirectedWeights() throws IOException {
+        Graph test = GraphFormat.readFromFile(getTestResourcePath() + "graphUndirectedWithMultipleEdgesAndLoopWithWeights.grph", false);
+        assertEquals(6, test.getEdgeCount());
+        assertEquals(3, test.getNodeCount());
+        assertEquals(5, test.getNode("1").getEdgeSet().size());
+        assertEquals(5, test.getNode("2").getEdgeSet().size());
+        assertEquals(1, test.getNode("3").getEdgeSet().size());
+    }
+
+    /**
+     * ÄK5: Broken Header Fail
+     * Expected Behavior: Throws Exception for failed format.
+     */
+    @Test
+    void readFromFileFailReadBrokenHeader() {
+        String testfilePfad = getTestResourcePath() + "testfile_GraphFormat_wrong_Header.grph";
+        assertThrows(IllegalArgumentException.class, () -> GraphFormat.readFromFile(testfilePfad, true));
+    }
+
+    /**
+     * ÄK6 (1): Line format fail with node syntax error
+     * Expected Behavior: Skips lines with syntax error.
+     */
+    @Test
+    void readFromFileFailTypoInNodeAttributeSyntax() throws IOException {
         Graph ref = new MultiGraph("readFromFileTypoInNodeAttribute");
         ref.setStrict(false);
         ref.setAutoCreate(true);
@@ -259,8 +274,12 @@ public class GraphFormatTests {
         assertTrue(GraphUtils.equals(ref, test));
     }
 
+    /**
+     * ÄK6 (2): Line Format Fail with edge weight syntax error
+     * Expected Behavior: Skips lines with syntax error.
+     */
     @Test
-    public void readFromFileFailTypoInEdgeWeightSyntax() throws IOException {
+    void readFromFileFailTypoInEdgeWeightSyntax() throws IOException {
         Graph ref = new MultiGraph("readFromFileTypoInEdgeWeight");
         ref.setStrict(false);
         ref.setAutoCreate(true);
@@ -275,73 +294,32 @@ public class GraphFormatTests {
         assertTrue(GraphUtils.equals(ref, test));
     }
 
-    /* WRITE FILE */
-
     /**
-     * Tests, if write-Methode throws expected IAE if graph is null.
-     *
-     * @author FG
+     * ÄK6 (3): Line Format wrong with Typo in edge (e, e), (e)(e)
+     * Expected Behavior: Skips lines with syntax error.
      */
     @Test
-    public void writeToFileFailNull() {
-        Graph testGraph = null;
-        String path = getTestResourcePath() + "tefile_nullGraph.grph";
-        assertThrows(IllegalArgumentException.class, () -> GraphFormat.writeToFile(testGraph, path));
+    void readFromFileFailWithTypoInEdge() throws IOException {
+        Graph ref = new DefaultGraph("edgeTypo");
+        ref.setStrict(false);
+        ref.setAutoCreate(true);
+        ref.addNode("g").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addNode("h").setAttribute(GraphFormat.ATTRIBUTE, 0);
+        ref.addEdge("edge6", "g", "h").setAttribute(GraphFormat.WEIGHT, 0);
+        Graph test = GraphFormat.readFromFile(getTestResourcePathMac() + "graphWithTypoInEdge.grph", true);
+
+        assertTrue(GraphUtils.equals(ref, test));
     }
 
+    /* Test 2: Writing Graphs to file */
+
+    /**
+     * ÄK1: directed graph
+     * Expected Behavior: "#directed:name;" in header.
+     */
     @Test
-    public void readFromFileFailEmptyPath() {
-        assertThrows(IllegalArgumentException.class, () -> GraphFormat.readFromFile(null, false));
-        assertThrows(IllegalArgumentException.class, () -> GraphFormat.readFromFile("", false));
-    }
-
-    @Test
-    public void writeToFileSuccessUndirected() throws IOException {
-        String name = "writeToFileUndirected";
-        Graph graph = new DefaultGraph(name);
-        graph.setStrict(false);
-        graph.setAutoCreate(true);
-        graph.addEdge("e1", "0", "1", false);
-        graph.addEdge("e2", "1", "3", false);
-        graph.addEdge("e3", "0", "2", false);
-
-        GraphFormat.writeToFile(graph, getTestResourcePath());
-
-        try (Scanner scanner = new Scanner(new File(getTestResourcePath() + name + ".grph"))) {
-            if (scanner.hasNext()) {
-                String[] splitted = scanner.next().split(":");
-                assertEquals("#undirected", splitted[0]);
-            } else {
-                fail();
-            }
-        } catch (IOException e) {
-            fail();
-        }
-    }
-
-    @Test
-    public void writeToFileSuccessUndirectedInputGraph() throws IOException {
-        String name = "graph02";
-        Graph graph = GraphFormat.readFromFile("src/main/resources/graph_dateien/graph02.grph", true);
-        int rows = 0;
-
-        GraphFormat.writeToFile(graph, getTestResourcePathMac());
-
-        try (Scanner scanner = new Scanner(new File(getTestResourcePathMac() + name + ".grph"))) {
-            while (scanner.hasNext()) {
-                if (scanner.next().contains(";")) {
-                    rows += 1;
-                }
-            }
-            assertEquals(31, rows); //Input minus loops and multi-edges
-        } catch (IOException e) {
-            fail();
-        }
-    }
-
-    @Test
-    public void writeToFileSuccessDirected() throws IOException {
-        String name = "writeToFileDirected";
+    void writeToFileSuccessDirected() throws IOException {
+        String name = "writeToFileSuccessDirected";
         Graph graph = new DefaultGraph(name);
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -363,51 +341,41 @@ public class GraphFormatTests {
         }
     }
 
+    /**
+     * ÄK2: undirected graph
+     * Expected Behavior: "#undirected:name;" in header.
+     */
     @Test
-    public void writeToFileFailMixedGraph() {
-        String name = "writeToFileDirected";
+    void writeToFileSuccessUndirected() throws IOException {
+        String name = "writeToFileSuccessUndirected";
         Graph graph = new DefaultGraph(name);
         graph.setStrict(false);
         graph.setAutoCreate(true);
-        graph.addEdge("e1", "0", "1", true);
+        graph.addEdge("e1", "0", "1", false);
         graph.addEdge("e2", "1", "3", false);
-        graph.addEdge("e3", "0", "2", true);
-        String resourcePath = getTestResourcePath();
-
-        assertThrows(IllegalArgumentException.class, () -> GraphFormat.writeToFile(graph, resourcePath));
-    }
-
-    @Test
-    public void writeToFileSuccessEdgeWeight() throws IOException {
-        String name = "writeToFileWithEdgeWeight";
-        Graph graph = new DefaultGraph(name);
-        graph.setStrict(false);
-        graph.setAutoCreate(true);
-        graph.addEdge("e1", "0", "1").setAttribute(GraphFormat.WEIGHT, 100);
-        graph.addEdge("e2", "1", "3");
-        graph.addEdge("e3", "0", "2").setAttribute(GraphFormat.WEIGHT, 50);
+        graph.addEdge("e3", "0", "2", false);
 
         GraphFormat.writeToFile(graph, getTestResourcePath());
 
-        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
-            String line = in.readLine(); //ignore header
-            List<String> lines = new ArrayList<>();
-            while ((line = in.readLine()) != null) {
-                lines.add(line);
+        try (Scanner scanner = new Scanner(new File(getTestResourcePath() + name + ".grph"))) {
+            if (scanner.hasNext()) {
+                String[] splitted = scanner.next().split(":");
+                assertEquals("#undirected", splitted[0]);
+            } else {
+                fail();
             }
-
-            assertEquals(3, lines.size());
-            assertTrue(lines.contains("0-1 (e1)::100;"));
-            assertTrue(lines.contains("1-3 (e2);"));
-            assertTrue(lines.contains("0-2 (e3)::50;"));
         } catch (IOException e) {
             fail();
         }
     }
 
+    /**
+     * ÄK3 (1): Graph without edges
+     * Expected Behavior: "node;" for each line except header.
+     */
     @Test
-    public void writeToFileSuccessNodesWithoutEdges() throws IOException {
-        String name = "writeToFileNoEdges";
+    void writeToFileSuccessNodesWithoutEdges() throws IOException {
+        String name = "writeToFileSuccessNodesWithoutEdges";
         Graph graph = new DefaultGraph(name);
         graph.addNode("0").setAttribute(GraphFormat.ATTRIBUTE, 10);
         graph.addNode("1");
@@ -415,8 +383,9 @@ public class GraphFormatTests {
         GraphFormat.writeToFile(graph, getTestResourcePath());
 
         try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
-            String line = in.readLine(); //ignore header
+            in.readLine(); //ignore header
             List<String> lines = new ArrayList<>();
+            String line;
             while ((line = in.readLine()) != null) {
                 lines.add(line);
             }
@@ -429,72 +398,55 @@ public class GraphFormatTests {
         }
     }
 
+    /**
+     * ÄK3 (2): Graph without node attributes
+     * Expected Behavior: "node-node (edge);" for each line except header.
+     */
     @Test
-    public void writeToFileSuccessEmptyGraph() throws IOException {
-        String name = "writeToFileEmptyGraph";
-        Graph graph = new DefaultGraph(name);
-
-        GraphFormat.writeToFile(graph, getTestResourcePath());
-
-        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
-            String header = in.readLine(); //ignore header
-            assertEquals("#undirected:writeToFileEmptyGraph;", header);
-            assertNull(in.readLine());
-        } catch (IOException e) {
-            fail();
-        }
-
-    }
-
-    @Test
-    public void writeToFileSuccessWithNodeAttributes() throws IOException {
-        String name = "writeToFileWithNodeAttributes";
-        Graph graph = new DefaultGraph(name);
-        graph.setStrict(false);
-        graph.setAutoCreate(true);
-        graph.addNode("0").setAttribute(GraphFormat.ATTRIBUTE, 17);
-        graph.addNode("1").setAttribute(GraphFormat.ATTRIBUTE, 18);
-        graph.addNode("2").setAttribute(GraphFormat.ATTRIBUTE, 19);
-        graph.addNode("3").setAttribute(GraphFormat.ATTRIBUTE, 20);
-        graph.addEdge("e1", "0", "1");
-        graph.addEdge("e2", "1", "3");
-        graph.addEdge("e3", "0", "2");
-        GraphFormat.writeToFile(graph, getTestResourcePathMac());
-
-        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
-            String line = in.readLine(); //ignore header
-            List<String> lines = new ArrayList<>();
-            while ((line = in.readLine()) != null) {
-                lines.add(line);
-            }
-
-            assertEquals(3, lines.size());
-            assertTrue(lines.contains("0:17-1:18 (e1);"));
-            assertTrue(lines.contains("1:18-3:20 (e2);"));
-            assertTrue(lines.contains("0:17-2:19 (e3);"));
-        } catch (IOException e) {
-            fail();
-        }
-    }
-
-    @Test
-    public void writeToFileSuccessWithoutNodeAttributes() throws IOException {
-        String name = "writeToFileWithoutNodeAttributes";
+    void writeToFileSuccessWithoutNodeAttributes() throws IOException {
+        String name = "writeToFileSuccessWithoutNodeAttributes";
         Graph graph = new DefaultGraph(name);
         graph.setStrict(false);
         graph.setAutoCreate(true);
         graph.addNode("0");
         graph.addNode("1");
-        graph.addNode("2");
-        graph.addNode("3");
-        graph.addEdge("e1", "0", "1");
-        graph.addEdge("e2", "1", "3");
-        graph.addEdge("e3", "0", "2");
         GraphFormat.writeToFile(graph, getTestResourcePathMac());
 
         try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
-            String line = in.readLine(); //ignore header
+            in.readLine(); //ignore header
             List<String> lines = new ArrayList<>();
+            String line;
+            while ((line = in.readLine()) != null) {
+                lines.add(line);
+            }
+            assertEquals(2, lines.size());
+            assertTrue(lines.contains("0;"));
+            assertTrue(lines.contains("1;"));
+        } catch (IOException e) {
+            fail();
+        }
+    }
+
+    /**
+     * ÄK3 (3): Graph with edges but no edge weight.
+     * Expected Behavior: "node-node (e);" for each edge.
+     */
+    @Test
+    void writeToFileSuccessWithoutEdgeWeight() throws IOException {
+        String name = "writeToFileSuccessWithoutEdgeWeight";
+        Graph graph = new DefaultGraph(name);
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1");
+        graph.addEdge("e2", "1", "3");
+        graph.addEdge("e3", "0", "2");
+
+        GraphFormat.writeToFile(graph, getTestResourcePath());
+
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            in.readLine(); //ignore header
+            List<String> lines = new ArrayList<>();
+            String line;
             while ((line = in.readLine()) != null) {
                 lines.add(line);
             }
@@ -503,6 +455,179 @@ public class GraphFormatTests {
             assertTrue(lines.contains("0-1 (e1);"));
             assertTrue(lines.contains("1-3 (e2);"));
             assertTrue(lines.contains("0-2 (e3);"));
+        } catch (IOException e) {
+            fail();
+        }
+    }
+
+    /**
+     * ÄK4 (1): Graph with optional field edge weight.
+     * Expected Behavior: "node-node (e)::weight" for each edge with weight.
+     */
+    @Test
+    void writeToFileSuccessEdgeWeight() throws IOException {
+        String name = "writeToFileSuccessEdgeWeight";
+        Graph graph = new DefaultGraph(name);
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1").setAttribute(GraphFormat.WEIGHT, 100);
+        graph.addEdge("e2", "1", "3").setAttribute(GraphFormat.WEIGHT, 40);
+        graph.addEdge("e3", "0", "2").setAttribute(GraphFormat.WEIGHT, 50);
+
+        GraphFormat.writeToFile(graph, getTestResourcePath());
+
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            in.readLine(); //ignore header
+            List<String> lines = new ArrayList<>();
+            String line;
+            while ((line = in.readLine()) != null) {
+                lines.add(line);
+            }
+
+            assertEquals(3, lines.size());
+            assertTrue(lines.contains("0-1 (e1)::100;"));
+            assertTrue(lines.contains("1-3 (e2)::40;"));
+            assertTrue(lines.contains("0-2 (e3)::50;"));
+        } catch (IOException e) {
+            fail();
+        }
+    }
+
+    /**
+     * ÄK4 (2): Graph with optional field node attribute.
+     * Expected Behavior: "node-node (e)::weight" for each edge with weight.
+     */
+    @Test
+    void writeToFileSuccessWithNodeAttributes() throws IOException {
+        String name = "writeToFileSuccessWithNodeAttributes";
+        Graph graph = new DefaultGraph(name);
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addNode("0").setAttribute(GraphFormat.ATTRIBUTE, 17);
+        graph.addNode("1").setAttribute(GraphFormat.ATTRIBUTE, 18);
+        GraphFormat.writeToFile(graph, getTestResourcePathMac());
+
+        try (BufferedReader in = new BufferedReader(new FileReader(getTestResourcePathMac() + name + ".grph"))) {
+            in.readLine(); //ignore header
+            List<String> lines = new ArrayList<>();
+            String line;
+            while ((line = in.readLine()) != null) {
+                lines.add(line);
+            }
+
+            assertEquals(2, lines.size());
+            assertTrue(lines.contains("0:17;"));
+            assertTrue(lines.contains("1:18;"));
+        } catch (IOException e) {
+            fail();
+        }
+    }
+
+    /**
+     * ÄK5 (1): graph is null
+     * Expected Behavior: Throws Exception for failed precondition.
+     */
+    @Test
+    void writeToFileFailNull() {
+        String path = getTestResourcePath() + "tefile_nullGraph.grph";
+        assertThrows(IllegalArgumentException.class, () -> GraphFormat.writeToFile(null, path));
+    }
+
+    /**
+     * ÄK5 (2): mixed graph
+     * Expected Behavior: Throws Exception for failed precondition.
+     */
+    @Test
+    void writeToFileFailMixedGraph() {
+        String name = "writeToFileDirected";
+        Graph graph = new DefaultGraph(name);
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "0", "1", true);
+        graph.addEdge("e2", "1", "3", false);
+        graph.addEdge("e3", "0", "2", true);
+        String resourcePath = getTestResourcePath();
+
+        assertThrows(IllegalArgumentException.class, () -> GraphFormat.writeToFile(graph, resourcePath));
+    }
+
+    /* Example Graphs */
+
+    @Test
+    void readExampleGraph02() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph02.grph", false);
+        assertTrue(GraphUtils.isUndirected(graph));
+        assertEquals(39, graph.getEdgeCount());
+        assertEquals(11, graph.getNodeCount());
+    }
+
+    /**
+     * Nodes: no syntax errors, with edge weights
+     */
+    @Test
+    void readExampleGraph04() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph04.grph", false);
+        assertTrue(GraphUtils.isDirected(graph));
+        assertEquals(23, graph.getEdgeCount());
+        assertEquals(10, graph.getNodeCount());
+    }
+
+    /**
+     * Note: with syntax errors.
+     */
+    @Test
+    void readExampleGraph05() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph05.grph", false);
+        assertTrue(GraphUtils.isDirected(graph));
+        assertEquals(20, graph.getEdgeCount());
+        assertEquals(7, graph.getNodeCount());
+    }
+
+    /**
+     * Note: Contains edges with same Id. Tests assigning unique ids for edges.
+     */
+    @Test
+    void readExampleGraph06() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph06.grph", false);
+        assertTrue(GraphUtils.isDirected(graph));
+        assertEquals(15, graph.getEdgeCount());
+        assertEquals(11, graph.getNodeCount());
+        assertEquals("3", graph.getEdge("f").getSourceNode().getId());
+        assertEquals("8", graph.getEdge("f").getTargetNode().getId());
+        assertEquals("4", graph.getEdge("edge7").getSourceNode().getId());
+        assertEquals("8", graph.getEdge("edge7").getTargetNode().getId());
+        assertEquals("5", graph.getEdge("edge8").getSourceNode().getId());
+        assertEquals("2", graph.getEdge("edge8").getTargetNode().getId());
+        assertEquals("3", graph.getEdge("edge9").getSourceNode().getId());
+        assertEquals("4", graph.getEdge("edge9").getTargetNode().getId());
+    }
+
+    /**
+     * Note: with syntax errors
+     */
+    @Test
+    void readExampleGraph09() throws IOException {
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph09.grph", false);
+        assertTrue(GraphUtils.isUndirected(graph));
+        assertEquals(36, graph.getEdgeCount());
+        assertEquals(12, graph.getNodeCount());
+    }
+
+    @Test
+    void readThanWriteExampleGraph() throws IOException {
+        String name = "graph02";
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph02.grph", true);
+        int rows = 0;
+
+        GraphFormat.writeToFile(graph, getTestResourcePathMac());
+
+        try (Scanner scanner = new Scanner(new File(getTestResourcePathMac() + name + ".grph"))) {
+            while (scanner.hasNext()) {
+                if (scanner.next().contains(";")) {
+                    rows += 1;
+                }
+            }
+            assertEquals(31, rows); //Input minus loops and multi-edges
         } catch (IOException e) {
             fail();
         }
