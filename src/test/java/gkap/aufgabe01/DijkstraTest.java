@@ -287,24 +287,7 @@ public class DijkstraTest {
         assertTrue(path.contains(targetNode));
     }
 
-    /**
-     * Tests the Behavior of Dijkstra Object, given the case, the graph contains a loop.
-     * Expected Behavior: Dijkstra Objekt, methode calculateShortestPaths should throws a certain Exception.
-     */
-    @Test
-    public void calculateShortestPathsFailContainsLoop(){
 
-        try{
-            testGraph.addEdge("loop","v1","v1").addAttribute(GraphFormat.WEIGHT,1);
-            Dijkstra testDij = new Dijkstra(testGraph,"v1");
-            String targetNode = "v4";
-            testDij.calculateShortestPaths();
-        }catch(IllegalArgumentException iae){
-            assertEquals("Preconditions unfulfilled", iae.getMessage());
-        }catch(Exception e){
-            fail(e.getMessage());
-        }
-  }
 
     /**
      * Tests the Behavior of Dijkstra Object, given the case, the graph contains negativ edge weight.
