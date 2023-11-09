@@ -51,6 +51,7 @@ public class Dijkstra {
                 this.predecessors.put(startNode, startNode);
             }
             unhandledNodes.add(node);
+            //note: not optimal with big graphs, only add neighbors when they are found
         }
     }
 
@@ -109,6 +110,7 @@ public class Dijkstra {
                     Node neighbor = getNeighborId(edge, currentNode);
                     String neighborId = neighbor.getId();
                     int newDistance = distance.get(currentNode.getId()) + (int) edge.getAttribute(WEIGHT);
+                    //note: order not optimal. first check, if node is unhandled. Only evaluate new distance then.
 
                     if (unhandledNodes.contains(neighbor) && newDistance < distance.get(neighborId)) {
                         distance.put(neighborId, newDistance);

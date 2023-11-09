@@ -135,7 +135,7 @@ public class GraphVisualizer {
      * @return filename
      */
     private static String selectGraphCommandLineMenu(Map<Integer, String> fileMap) {
-        log(">> mit eingabe \"exit\" beenden Sie das Programm%n");
+        log(">> mit eingabe \"exit\" beenden Sie das Programm");
         log(String.format(">> Bitte Wählen sie eine Zahl zwischen 1 und %d", fileMap.size()));
 
         Scanner cliReader = new Scanner(System.in);
@@ -172,7 +172,7 @@ public class GraphVisualizer {
         Set<String> files = listFilesUsingJavaIO(getTestResourcePath() + DIRECTORY);
         Map<Integer, String> fileMap = new HashMap<>();
 
-        log("Im verzeichnis: resourcen\\" + DIRECTORY + " sind folgende Graphen vorhanden: %n");
+        log("Im verzeichnis: resourcen\\" + DIRECTORY + " sind folgende Graphen vorhanden:");
 
         int counter = 0;
         for (String graphName : files.stream().sorted().toList()) {
@@ -192,7 +192,7 @@ public class GraphVisualizer {
      */
     private static void runDijkstra(Graph graphToVisulize, Scanner cliReader){
         log(graphToVisulize.getNodeSet());
-        log("Gib den Startknoten an:");
+        log("Gen Sie den Startknoten an:");
         prompt();
         String startNode = cliReader.next().trim();
         log("Zu welchem Knoten möchten Sie den Pfad?");

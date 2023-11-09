@@ -33,7 +33,7 @@ public class GraphFormat {
     public static final Pattern nodesPattern = Pattern.compile(GRAPH_LINE);
 
     /* Pattern matcher groups for each attribute in a line */
-    private static final int DIRACTION = 1;
+    private static final int DIRECTION = 1;
     private static final int GRAPH_NAME = 2;
     private static final int NODE_START = 1;
     private static final int NODE_START_ATTR = 3;
@@ -75,7 +75,7 @@ public class GraphFormat {
                 throw new IllegalArgumentException("Header does not match format.");
             }
             String name = graphMatcher.group(GRAPH_NAME);
-            boolean directed = graphMatcher.group(DIRACTION).equals("directed");
+            boolean directed = graphMatcher.group(DIRECTION).equals("directed");
 
             if (directed || !simpleGraph) {
                 graph = new MultiGraph(name);
@@ -139,7 +139,7 @@ public class GraphFormat {
 
     /**
      * Adds an edge between two nodes to the graph. Assigns a unique edge name if necessary. Assigns a default edge weight
-     * of 0 if none is given. On multiple edges, only edge with smallest weight is kept.
+     * of 0 if none is given. On multiple edges, only edge with the smallest weight is kept.
      *
      * @param graph      graph to add
      * @param startNode  edge's starting node
