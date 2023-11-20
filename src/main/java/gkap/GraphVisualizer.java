@@ -2,6 +2,8 @@ package gkap;
 
 import gkap.aufgabe01.Dijkstra;
 import gkap.aufgabe01.GraphFormat;
+import gkap.aufgabe02.Kruskal;
+import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
 
@@ -81,9 +83,10 @@ public class GraphVisualizer {
                         graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, true);
                         runDijkstra(graphToVisualize, cliReader);
                     }
-                    case KRUSKAL ->
-                        runKruskal();
-
+                    case KRUSKAL -> {
+                        graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, false);
+                        runKruskal(graphToVisualize);
+                    }
                     case VISUALIZATION ->
                         graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, false);
                 }
@@ -108,7 +111,7 @@ public class GraphVisualizer {
         log(">> Was möchten Sie mit dem Graphen machen?");
         log("0 - Visualisierung");
         log("1 - Dijkstra mit Visualisierung");
-        log("2 - Kruskal mit Visualisierung (TBD)");
+        log("2 - Kruskal mit Visualisierung");
 
         int inputInt = 0;
         boolean chosen = false;
@@ -182,8 +185,13 @@ public class GraphVisualizer {
         return fileMap;
     }
 
-    private static void runKruskal(){
-        log("TBD!");
+    private static void runKruskal(Graph graph){
+        Kruskal kruskal = new Kruskal(graph);
+        List<Edge> minimumSpanningForest = kruskal.findMinimumSpanningForest();
+        for (Edge edge: minimumSpanningForest) {
+            edge.setAttribute(UI_STYLE, "fill-color: red; size: 2px;");
+        }
+        log("Gesamtgewicht: "+kruskal.getWeight());
     }
 
     /**
