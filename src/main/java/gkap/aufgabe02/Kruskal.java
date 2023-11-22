@@ -21,7 +21,6 @@ public class Kruskal {
 
     private final Graph graph;
 
-
     public Kruskal(Graph graph) {
         checkPreconditions(graph);
         this.graph = graph;
@@ -40,7 +39,6 @@ public class Kruskal {
         for (Node node : graph.getNodeSet()) {
             nodeDisjointSets.add(node); // MAKE-SET(v)
         }
-
         for (Edge edge : sortedEdges) {
             Node node0 = edge.getNode0();
             Node node1 = edge.getNode1();
@@ -50,7 +48,6 @@ public class Kruskal {
                 nodeDisjointSets.union(node1, node0); // UNION(v,u)
             }
         }
-
         return edges;
     }
 
@@ -70,6 +67,5 @@ public class Kruskal {
         if (GraphUtils.isDirected(graph) || GraphUtils.hasNegativeEdgeWeightOrNone(graph))
             throw new IllegalArgumentException("Preconditions unfulfilled");
     }
-
 
 }

@@ -1,4 +1,63 @@
 package gkap.aufgabe02;
 
-public class GraphGeneratorTest {
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class GraphGeneratorTest {
+
+    /* 1: Create Random Graph */
+
+    /**
+     * ÄK1: nodeCount < 1
+     * Expected Behavior: IllegalArgumentException.
+     */
+    @Test
+    void createRandomGraphFailNodeCountBelowOne() {
+        int edgeCountOK = 2;
+        int nodeCountFail1 = 0;
+        int nodeCountFail2 = -1;
+        int nodeCountOK = 1;
+
+        assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomGraph("fail", nodeCountFail1, edgeCountOK));
+        assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomGraph("fail", nodeCountFail2, edgeCountOK));
+        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", nodeCountOK, edgeCountOK));
+    }
+
+
+
+    /* 2: Create Random Connected Graph */
+
+    /**
+     * ÄK2: edgeCount < 0
+     * Expected Behavior: IllegalArgumentException.
+     */
+    @Test
+    void createRandomConnectedGraphFailEdgeCountBelowZero() {
+        int edgeCountOK = 0;
+        int edgeCountFail = -1;
+        int nodeCountOK = 1;
+
+        assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomGraph("fail", nodeCountOK, edgeCountFail));
+        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", nodeCountOK, edgeCountOK));
+    }
+
+    /**
+     * ÄK3: edgeCount < (nodeCount-1)
+     * Expected Behavior: IllegalArgumentException.
+     */
+    @Test
+    void createRandomConnectedGraphFailEdgeCountTooSmall() {
+        int edgeCountFail1 = 0;
+        int nodeCountOK1 = 2;
+        int edgeCountFail2 = 17;
+        int nodeCountOK2 = 20;
+        int edgeCountOK = 19;
+        int nodeCountOK = 20;
+
+        assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomConnectedGraph("fail", nodeCountOK1, edgeCountFail1));
+        assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomConnectedGraph("fail", nodeCountOK2, edgeCountFail2));
+        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", nodeCountOK, edgeCountOK));
+    }
 }

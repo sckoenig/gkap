@@ -29,21 +29,20 @@ public class GraphGenerator {
     public static Graph createRandomGraph(String graphName, int nodeCount, int edgeCount){
         if (nodeCount < 1 || edgeCount < 0 || graphName == null || graphName.isEmpty()) throw new IllegalArgumentException();
         Graph graph = new MultiGraph(graphName);
-        String node1;
-        String node2;
-        int maxWeight = Integer.MAX_VALUE / edgeCount;
+        int maxWeight = edgeCount != 0 ? Integer.MAX_VALUE / edgeCount : Integer.MAX_VALUE;
 
+        /* add nodes */
         for (int id = 0; id < nodeCount; id++) {
             graph.addNode(NODE+id);
         }
-
-
+        /* add edges to random nodes */
+        String node1;
+        String node2;
         for (int edgeId = 0; edgeId < edgeCount; edgeId++) {
             node1 = NODE+random.nextInt(nodeCount);
             node2 = NODE+random.nextInt(nodeCount);
             graph.addEdge(EDGE+edgeId, node1, node2).setAttribute(GraphFormat.WEIGHT,random.nextInt(1,maxWeight));
         }
-
         return graph;
     }
 
@@ -59,25 +58,23 @@ public class GraphGenerator {
 
         int nextEdgeId = 0;
         Graph graph = new MultiGraph(graphName);
-        int maxWeight = Integer.MAX_VALUE / edgeCount;
+        int maxWeight = edgeCount != 0 ? Integer.MAX_VALUE / edgeCount : Integer.MAX_VALUE;
 
-        graph.addNode(NODE+0);
+        /* Connect each node to an existing node */
         String node;
-        String neighbor;
-
+        String neighbor = graph.addNode(NODE+0).getId();
         for (int id = 1; id < nodeCount; id++) {
             node = graph.addNode(NODE+id).getId();
-            neighbor = NODE+random.nextInt(0,id-1);
-            graph.addEdge(NODE+nextEdgeId,neighbor,node).setAttribute(GraphFormat.WEIGHT, random.nextInt(1,maxWeight));
+            graph.addEdge(EDGE+nextEdgeId, neighbor, node).setAttribute(GraphFormat.WEIGHT, random.nextInt(1, maxWeight));
+            neighbor = NODE+random.nextInt(0, id);
             nextEdgeId++;
         }
-
+        /* Add more edges to random nodes if edgeCount >= nodeCount */
         for (; nextEdgeId < edgeCount; nextEdgeId++) {
             node = NODE+random.nextInt(nodeCount);
             neighbor = NODE+random.nextInt(nodeCount);
-            graph.addEdge(EDGE+nextEdgeId, node, neighbor).setAttribute(GraphFormat.WEIGHT, random.nextInt(1,maxWeight));
+            graph.addEdge(EDGE+nextEdgeId, node, neighbor).setAttribute(GraphFormat.WEIGHT, random.nextInt(1, maxWeight));
         }
-
         return graph;
     }
 }
