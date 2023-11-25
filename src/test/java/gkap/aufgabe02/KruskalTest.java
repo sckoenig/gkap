@@ -1,11 +1,14 @@
 package gkap.aufgabe02;
 
 import gkap.aufgabe01.GraphFormat;
+import org.graphstream.algorithm.Prim;
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.junit.jupiter.api.Test;
+
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,27 +39,8 @@ class KruskalTest {
      */
     @Test
     void calculateMinimumSpanningForestSuccessConnectedSimpleGraph() {
-        int expectedEdgeCount = 5;
-        int expectedWeight = 23;
-
         Graph graph = getTestGraph();
-
-        Kruskal kruskal = new Kruskal(graph);
-        List<Edge> msf = kruskal.findMinimumSpanningForest();
-        int weight = kruskal.getWeight();
-
-        org.graphstream.algorithm.Kruskal gsKruskal = new org.graphstream.algorithm.Kruskal("ui.class", "intree", "notintree");
-        gsKruskal.init(graph);
-        gsKruskal.compute();
-        Iterable<Edge> gsMsf = gsKruskal.getTreeEdges();
-        double gsWeight = gsKruskal.getTreeWeight();
-
-        assertEquals(expectedEdgeCount, msf.size());
-        assertEquals((int) gsWeight, weight);
-        assertEquals(expectedWeight, weight);
-        gsMsf.forEach((edge) -> {
-            if (!msf.contains(edge)) fail();
-        });
+        kruskalGsKruskalCompare(graph, true);
     }
 
     /**
@@ -65,9 +49,6 @@ class KruskalTest {
      */
     @Test
     void calculateMinimumSpanningForestSuccessConnectedMultiGraph() {
-        int expectedEdgeCount = 5;
-        int expectedWeight = 23;
-
         Graph graph = getTestGraph();
         graph.addEdge("e10", "v1", "v1").addAttribute(GraphFormat.WEIGHT, 2);
         graph.addEdge("e11", "v1", "v2").addAttribute(GraphFormat.WEIGHT, 6);
@@ -75,22 +56,7 @@ class KruskalTest {
         graph.addEdge("e13", "v3", "v3").addAttribute(GraphFormat.WEIGHT, 2);
         graph.addEdge("e14", "v5", "v4").addAttribute(GraphFormat.WEIGHT, 8);
 
-        Kruskal kruskal = new Kruskal(graph);
-        List<Edge> msf = kruskal.findMinimumSpanningForest();
-        int weight = kruskal.getWeight();
-
-        org.graphstream.algorithm.Kruskal gsKruskal = new org.graphstream.algorithm.Kruskal("ui.class", "intree", "notintree");
-        gsKruskal.init(graph);
-        gsKruskal.compute();
-        Iterable<Edge> gsMsf = gsKruskal.getTreeEdges();
-        double gsWeight = gsKruskal.getTreeWeight();
-
-        assertEquals(expectedEdgeCount, msf.size());
-        assertEquals((int) gsWeight, weight);
-        assertEquals(expectedWeight, weight);
-        gsMsf.forEach((edge) -> {
-            if (!msf.contains(edge)) fail();
-        });
+        kruskalGsKruskalCompare(graph, true);
     }
 
     /**
@@ -99,15 +65,64 @@ class KruskalTest {
      */
     @Test
     void calculateMinimumSpanningForestSuccessUnconnectedGraph() {
-        int expectedEdgeCount = 7;
-        int expectedWeight = 25;
-
         Graph graph = getTestGraph();
         graph.addEdge("e10", "v7", "v8").addAttribute(GraphFormat.WEIGHT, 2);
         graph.addEdge("e11", "v7", "v9").addAttribute(GraphFormat.WEIGHT, 3);
         graph.addEdge("e12", "v7", "v9").addAttribute(GraphFormat.WEIGHT, 1);
         graph.addEdge("e13", "v8", "v9").addAttribute(GraphFormat.WEIGHT, 1);
 
+        kruskalGsKruskalCompare(graph, true);
+    }
+
+
+    /* Randomized Tests */
+
+    private Random random = new Random();
+    private final int nodeCount1 = 10000;
+    private final int nodeCount2 = 500000;
+    private final int nodeCount3 = random.nextInt(1, 500000);
+
+    private final int edgeCount1 = 20000;
+    private final int edgeCount2 = 700000;
+
+
+    @Test
+    void randomizedConnectedGraphKruskal(){
+        int edgeCount3 = random.nextInt(nodeCount3-1, 500001);
+        Graph graph = GraphGenerator.createRandomConnectedGraph("1", nodeCount1, edgeCount1);
+        Graph graph2 = GraphGenerator.createRandomConnectedGraph("2", nodeCount2, edgeCount2);
+        Graph graph3 = GraphGenerator.createRandomConnectedGraph("3", nodeCount3, edgeCount3);
+        kruskalPrimCompare(graph);
+        kruskalPrimCompare(graph2);
+        kruskalPrimCompare(graph3);
+    }
+
+    private void kruskalPrimCompare(Graph graph){
+        Kruskal kruskal = new Kruskal(graph);
+        List<Edge> msf = kruskal.findMinimumSpanningForest();
+        int weight = kruskal.getWeight();
+
+        Prim prim = new Prim("ui.class", "intree", "notintree");
+        prim.init(graph);
+        prim.compute();
+        Iterable<Edge> gsMsf = prim.getTreeEdges();
+        double gsWeight = prim.getTreeWeight();
+
+        int count = 0;
+        for (Edge value : gsMsf) {
+            count++;
+        }
+        assertEquals(count, msf.size());
+        assertEquals((int) gsWeight, weight);
+    }
+
+    /**
+     * Compares Kruskal results with GraphStream implementation.
+     * Checks for equal edges, if onlyOneMSF is set to true.
+     * @param graph graph to test on
+     * @param onlyOneMSF if the given graph contains only one possible minimum spanning forest
+     */
+    private void kruskalGsKruskalCompare(Graph graph, boolean onlyOneMSF){
         Kruskal kruskal = new Kruskal(graph);
         List<Edge> msf = kruskal.findMinimumSpanningForest();
         int weight = kruskal.getWeight();
@@ -118,12 +133,16 @@ class KruskalTest {
         Iterable<Edge> gsMsf = gsKruskal.getTreeEdges();
         double gsWeight = gsKruskal.getTreeWeight();
 
-        assertEquals(expectedEdgeCount, msf.size());
+        Edge edge;
+        int count = 0;
+        for (Edge value : gsMsf) {
+            edge = value;
+            count++;
+            if (onlyOneMSF && !msf.contains(edge)) fail();
+        }
+
+        assertEquals(count, msf.size());
         assertEquals((int) gsWeight, weight);
-        assertEquals(expectedWeight, weight);
-        gsMsf.forEach((edge) -> {
-            if (!msf.contains(edge)) fail();
-        });
     }
 
 }
