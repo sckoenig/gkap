@@ -1,9 +1,10 @@
 package gkap.aufgabe02;
 
+import org.graphstream.algorithm.ConnectedComponents;
+import org.graphstream.graph.Graph;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class GraphGeneratorTest {
 
@@ -82,11 +83,18 @@ class GraphGeneratorTest {
     @Test
     void createRandomConnectedGraphValidEgdeCase(){
         int knotenZahl = 1;
-        int knotenZahlFail = 0;
         int kantenZahl = 0;
 
-        assertThrows(IllegalArgumentException.class,()->GraphGenerator.createRandomConnectedGraph("fehlschlag", knotenZahlFail, kantenZahl));
-        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", knotenZahl, kantenZahl));
+        Graph testGraph = GraphGenerator.createRandomConnectedGraph("success", knotenZahl, kantenZahl);
+        ConnectedComponents cc = new ConnectedComponents();
+        cc.init(testGraph);
+        assertTrue(cc.getConnectedComponentsCount()==1);
+
+//        int knotenZahlFail = 2;
+//        Graph testGraphFail = GraphGenerator.createRandomConnectedGraph("fehlschlag", knotenZahlFail, kantenZahl);
+//        cc.init(testGraphFail);
+//        assertFalse(cc.getConnectedComponentsCount()==1);
+
 
     }
     /**
@@ -98,6 +106,10 @@ class GraphGeneratorTest {
         int knotenZahl = 20;
         int kantenZahl = 25;
         assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", knotenZahl, kantenZahl));
+        Graph testGraph = GraphGenerator.createRandomConnectedGraph("success2", knotenZahl, kantenZahl);
+        ConnectedComponents cc = new ConnectedComponents();
+        cc.init(testGraph);
+        assertTrue(cc.getConnectedComponentsCount()==1);
     }
 
 }
