@@ -75,4 +75,29 @@ class GraphGeneratorTest {
         assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomConnectedGraph("fail", nodeCountOK2, edgeCountFail2));
         assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", nodeCountOK, edgeCountOK));
     }
+
+    /**
+     * ÄK 4 : egdecase nodeCount = 1
+     */
+    @Test
+    void createRandomConnectedGraphValidEgdeCase(){
+        int knotenZahl = 1;
+        int knotenZahlFail = 0;
+        int kantenZahl = 0;
+
+        assertThrows(IllegalArgumentException.class,()->GraphGenerator.createRandomConnectedGraph("fehlschlag", knotenZahlFail, kantenZahl));
+        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", knotenZahl, kantenZahl));
+
+    }
+    /**
+     * ÄK 4 : nodeCount > 1
+     * egdeCount > nodeCount
+     */
+    @Test
+    void createRandomConnectedGraphValid(){
+        int knotenZahl = 20;
+        int kantenZahl = 25;
+        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", knotenZahl, kantenZahl));
+    }
+
 }
