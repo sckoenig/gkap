@@ -2,13 +2,21 @@ package gkap.aufgabe02;
 
 import gkap.aufgabe01.GraphFormat;
 import org.graphstream.algorithm.Prim;
-import org.graphstream.graph.Edge;
-import org.graphstream.graph.Graph;
+import org.graphstream.graph.*;
 import org.graphstream.graph.implementations.MultiGraph;
+import org.graphstream.graph.implementations.SingleGraph;
+import org.graphstream.stream.AttributeSink;
+import org.graphstream.stream.ElementSink;
+import org.graphstream.stream.GraphParseException;
+import org.graphstream.stream.Sink;
+import org.graphstream.stream.file.FileSink;
+import org.graphstream.stream.file.FileSource;
+import org.graphstream.ui.view.Viewer;
+import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-import java.util.Random;
+import java.io.IOException;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -75,6 +83,29 @@ class KruskalTest {
     }
 
 
+    /**
+     * ÄK1 : directed Graph
+     * expected Behaviour: Throw Exception
+     */
+    @Test
+    void calculatedMinimumSpanningForestDirecedGraphFail(){
+        Graph directedFailGraph = new SingleGraph("directedFailGraph");
+        directedFailGraph.setStrict(false);
+        directedFailGraph.setAutoCreate(true);
+
+        directedFailGraph.addEdge("AB","A","B",true);
+        assertThrows(IllegalArgumentException.class,()->new Kruskal(directedFailGraph));
+
+//        directedFailGraph.removeEdge(0);
+//        directedFailGraph.addEdge("AB","A","B",false);
+//
+//        directedFailGraph.display();
+//
+//        assertDoesNotThrow(()->new Kruskal(directedFailGraph));
+
+    }
+
+
     /* Randomized Tests */
 
     private Random random = new Random();
@@ -96,6 +127,7 @@ class KruskalTest {
         kruskalPrimCompare(graph2);
         kruskalPrimCompare(graph3);
     }
+
 
     private void kruskalPrimCompare(Graph graph){
         Kruskal kruskal = new Kruskal(graph);
