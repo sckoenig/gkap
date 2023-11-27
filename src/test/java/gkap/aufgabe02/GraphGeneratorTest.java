@@ -25,7 +25,22 @@ class GraphGeneratorTest {
         assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", nodeCountOK, edgeCountOK));
     }
 
+    /**
+     * ÄK 2: egdecount < 0
+     * Expected Behavior: IllegalArgumentException.
+     * @author FG
+     */
+    @Test
+    void createRandomGraphFailEdgeCountBelowZero(){
 
+        int knotenZahlOK = 2;
+        int kantenZahlFail = -1;
+        assertThrows(IllegalArgumentException.class,()->GraphGenerator.createRandomGraph("fehlschlag",knotenZahlOK,kantenZahlFail));
+
+        int kantenZahlOk = 1;
+        assertDoesNotThrow(()->GraphGenerator.createRandomGraph("Erfolg",knotenZahlOK,kantenZahlOk));
+
+    }
 
     /* 2: Create Random Connected Graph */
 
