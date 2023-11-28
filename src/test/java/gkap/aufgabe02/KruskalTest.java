@@ -3,6 +3,9 @@ package gkap.aufgabe02;
 import gkap.aufgabe01.GraphFormat;
 import org.graphstream.algorithm.Prim;
 import org.graphstream.graph.*;
+import org.graphstream.graph.Edge;
+import org.graphstream.graph.Graph;
+import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.graphstream.graph.implementations.SingleGraph;
 import org.graphstream.stream.AttributeSink;
@@ -82,6 +85,25 @@ class KruskalTest {
         kruskalGsKruskalCompare(graph, true);
     }
 
+    /**
+     * Graph with negative edge weights
+     * Expected behaviour: throws an IllegalArgument Exception
+     */
+    @Test
+    void initializeKruskalFailInputGraphNegativeEdgeWeights() {
+        Graph testGraphNegativeEdgeWeights = new DefaultGraph("testGraphNegativeEdgeWeights");
+        testGraphNegativeEdgeWeights.addNode("v1");
+        testGraphNegativeEdgeWeights.addNode("v2");
+        testGraphNegativeEdgeWeights.addNode("v3");
+        testGraphNegativeEdgeWeights.addEdge("e1", "v1", "v2").addAttribute("weight", -15);
+        testGraphNegativeEdgeWeights.addEdge("e2", "v2", "v3").addAttribute("weight", 15);
+
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            Kruskal kruskal = new Kruskal(testGraphNegativeEdgeWeights);
+        });
+    }
+
 
     /**
      * ÄK1 : directed Graph
@@ -124,6 +146,21 @@ class KruskalTest {
         Graph graph2 = GraphGenerator.createRandomConnectedGraph("2", nodeCount2, edgeCount2);
         Graph graph3 = GraphGenerator.createRandomConnectedGraph("3", nodeCount3, edgeCount3);
         kruskalPrimCompare(graph);
+        kruskalPrimCompare(graph2);
+        kruskalPrimCompare(graph3);
+    }
+
+    /**
+     * Compares GraphStreams Prim and our Kruskal on a randomized graph
+     */
+    @Test
+    void compareKruskalPrimOnRandomizedGraph() {
+        int edgeCount3 = random.nextInt(0, 500000);
+        Graph graph1 = GraphGenerator.createRandomGraph("1", nodeCount1, edgeCount1);
+        Graph graph2 = GraphGenerator.createRandomGraph("2", nodeCount2, edgeCount2);
+        Graph graph3 = GraphGenerator.createRandomGraph("1", nodeCount3, edgeCount3);
+
+        kruskalPrimCompare(graph1);
         kruskalPrimCompare(graph2);
         kruskalPrimCompare(graph3);
     }
