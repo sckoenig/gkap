@@ -1,5 +1,6 @@
 package gkap.aufgabe02;
 
+import org.graphstream.graph.Graph;
 import org.graphstream.algorithm.ConnectedComponents;
 import org.graphstream.graph.Graph;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,49 @@ class GraphGeneratorTest {
 
     }
 
+    /**
+     * ÄK3.1: Boundary values: Nodes: 1, Edges: 0
+     */
+    @Test
+    void createRandomGraphSuccessBoundaryNode1Edge0() {
+        int testNodeCount = 1;
+        int testEdgeCount = 0;
+        Graph graph = GraphGenerator.createRandomGraph("success", testNodeCount, testEdgeCount);
+
+        assertEquals(graph.getEdgeCount(), testEdgeCount);
+        assertEquals(graph.getNodeCount(), testNodeCount);
+        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", testNodeCount, testEdgeCount));
+    }
+
+    /**
+     * ÄK3.2 More Edges, than Nodes
+     */
+    @Test
+    void createRandomGraphSuccessMoreEdgesThanNodes() {
+        int testNodeCount = 20;
+        int testEdgeCount = 25;
+        Graph graph = GraphGenerator.createRandomGraph("success", testNodeCount, testEdgeCount);
+
+        assertEquals(graph.getEdgeCount(), testEdgeCount);
+        assertEquals(graph.getNodeCount(), testNodeCount);
+        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", testNodeCount, testEdgeCount));
+    }
+
     /* 2: Create Random Connected Graph */
+
+    /**
+     * ÄK1: nodeCount < 0
+     * Expected Behavior: IllegalArgumentException.
+     */
+    @Test
+    void createRandomConnectedGraphFailNodeCountBelowZero() {
+        int testNodeCountFail1 = -1;
+        int testNodeCountFail2 = -100;
+        int testEdgeCount = 15;
+
+        assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomConnectedGraph("fail", testNodeCountFail1, testEdgeCount));
+        assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomConnectedGraph("fail", testNodeCountFail2, testEdgeCount));
+    }
 
     /**
      * ÄK2: edgeCount < 0
