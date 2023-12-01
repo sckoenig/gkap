@@ -15,7 +15,7 @@ public class GraphGenerator {
         //utility
     }
 
-    private static final Random random = new Random();
+    private static final Random RAND = new Random();
     private static final String EDGE = "edge";
     private static final String NODE = "v";
 
@@ -27,7 +27,8 @@ public class GraphGenerator {
      * @return random graph
      */
     public static Graph createRandomGraph(String graphName, int nodeCount, int edgeCount){
-        if (nodeCount < 1 || edgeCount < 0 || graphName == null || graphName.isEmpty()) throw new IllegalArgumentException();
+        if (isInvalid(graphName, nodeCount, edgeCount)) throw new IllegalArgumentException();
+
         Graph graph = new MultiGraph(graphName);
         int maxWeight = edgeCount != 0 ? Integer.MAX_VALUE / edgeCount : Integer.MAX_VALUE;
 
@@ -39,9 +40,9 @@ public class GraphGenerator {
         String node1;
         String node2;
         for (int edgeId = 0; edgeId < edgeCount; edgeId++) {
-            node1 = NODE+random.nextInt(nodeCount);
-            node2 = NODE+random.nextInt(nodeCount);
-            graph.addEdge(EDGE+edgeId, node1, node2).setAttribute(GraphFormat.WEIGHT,random.nextInt(1,maxWeight));
+            node1 = NODE + RAND.nextInt(nodeCount);
+            node2 = NODE + RAND.nextInt(nodeCount);
+            graph.addEdge(EDGE + edgeId, node1, node2).setAttribute(GraphFormat.WEIGHT, RAND.nextInt(1, maxWeight));
         }
         return graph;
     }
@@ -54,7 +55,7 @@ public class GraphGenerator {
      * @return random graph
      */
     public static Graph createRandomConnectedGraph(String graphName, int nodeCount, int edgeCount){
-        if (nodeCount < 1 || edgeCount < 0 || edgeCount < (nodeCount-1) || graphName == null || graphName.isEmpty()) throw new IllegalArgumentException();
+        if (isInvalid(graphName, nodeCount, edgeCount) || edgeCount < (nodeCount-1)) throw new IllegalArgumentException();
 
         int nextEdgeId = 0;
         Graph graph = new MultiGraph(graphName);
@@ -65,16 +66,21 @@ public class GraphGenerator {
         String neighbor = graph.addNode(NODE+0).getId();
         for (int id = 1; id < nodeCount; id++) {
             node = graph.addNode(NODE+id).getId();
-            graph.addEdge(EDGE+nextEdgeId, neighbor, node).setAttribute(GraphFormat.WEIGHT, random.nextInt(1, maxWeight));
-            neighbor = NODE+random.nextInt(0, id);
+            graph.addEdge(EDGE + nextEdgeId, neighbor, node).setAttribute(GraphFormat.WEIGHT, RAND.nextInt(1, maxWeight));
+            neighbor = NODE + RAND.nextInt(0, id);
             nextEdgeId++;
         }
         /* Add more edges to random nodes if edgeCount >= nodeCount */
         for (; nextEdgeId < edgeCount; nextEdgeId++) {
-            node = NODE+random.nextInt(nodeCount);
-            neighbor = NODE+random.nextInt(nodeCount);
-            graph.addEdge(EDGE+nextEdgeId, node, neighbor).setAttribute(GraphFormat.WEIGHT, random.nextInt(1, maxWeight));
+            node = NODE+ RAND.nextInt(nodeCount);
+            neighbor = NODE+ RAND.nextInt(nodeCount);
+            graph.addEdge(EDGE+nextEdgeId, node, neighbor).setAttribute(GraphFormat.WEIGHT, RAND.nextInt(1, maxWeight));
         }
         return graph;
     }
+
+    private static boolean isInvalid(String graphName, int nodeCount, int edgeCount){
+        return nodeCount < 1 || edgeCount < 0 || graphName == null || graphName.isEmpty();
+    }
+
 }

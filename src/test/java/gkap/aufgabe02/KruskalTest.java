@@ -99,9 +99,7 @@ class KruskalTest {
         testGraphNegativeEdgeWeights.addEdge("e2", "v2", "v3").addAttribute("weight", 15);
 
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            Kruskal kruskal = new Kruskal(testGraphNegativeEdgeWeights);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new Kruskal(testGraphNegativeEdgeWeights));
     }
 
 
@@ -116,21 +114,13 @@ class KruskalTest {
         directedFailGraph.setAutoCreate(true);
 
         directedFailGraph.addEdge("AB","A","B",true);
-        assertThrows(IllegalArgumentException.class,()->new Kruskal(directedFailGraph));
-
-//        directedFailGraph.removeEdge(0);
-//        directedFailGraph.addEdge("AB","A","B",false);
-//
-//        directedFailGraph.display();
-//
-//        assertDoesNotThrow(()->new Kruskal(directedFailGraph));
-
+        assertThrows(IllegalArgumentException.class,() -> new Kruskal(directedFailGraph));
     }
 
 
     /* Randomized Tests */
 
-    private Random random = new Random();
+    private final Random random = new Random();
     private final int nodeCount1 = 10000;
     private final int nodeCount2 = 500000;
     private final int nodeCount3 = random.nextInt(1, 500000);
@@ -165,7 +155,11 @@ class KruskalTest {
         kruskalPrimCompare(graph3);
     }
 
-
+    /**
+     * Compares our Kruskal implementation against graphstream's Prim Implementation by
+     * comparing the weight and edgecount of the resulting minimum spanning forests.
+     * @param graph graph to compare on
+     */
     private void kruskalPrimCompare(Graph graph){
         Kruskal kruskal = new Kruskal(graph);
         List<Edge> msf = kruskal.findMinimumSpanningForest();
@@ -186,12 +180,13 @@ class KruskalTest {
     }
 
     /**
-     * Compares Kruskal results with GraphStream implementation.
-     * Checks for equal edges, if onlyOneMSF is set to true.
+     * Compares Kruskal results with GraphStream implementation by comparing the weight and edgecount of the
+     * resulting minimum spanning forests.
+     * Checks for equal edges, if onlyOneMsfPossible is set to true.
      * @param graph graph to test on
-     * @param onlyOneMSF if the given graph contains only one possible minimum spanning forest
+     * @param onlyOneMsfPossible if the given graph contains only one possible minimum spanning forest
      */
-    private void kruskalGsKruskalCompare(Graph graph, boolean onlyOneMSF){
+    private void kruskalGsKruskalCompare(Graph graph, boolean onlyOneMsfPossible){
         Kruskal kruskal = new Kruskal(graph);
         List<Edge> msf = kruskal.findMinimumSpanningForest();
         int weight = kruskal.getWeight();
@@ -207,7 +202,7 @@ class KruskalTest {
         for (Edge value : gsMsf) {
             edge = value;
             count++;
-            if (onlyOneMSF && !msf.contains(edge)) fail();
+            if (onlyOneMsfPossible && !msf.contains(edge)) fail();
         }
 
         assertEquals(count, msf.size());
