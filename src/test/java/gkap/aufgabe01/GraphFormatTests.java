@@ -4,7 +4,6 @@ import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.DefaultGraph;
-import org.graphstream.graph.implementations.MultiGraph;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -260,7 +259,7 @@ class GraphFormatTests {
      */
     @Test
     void readFromFileFailTypoInNodeAttributeSyntax() throws IOException {
-        Graph ref = new MultiGraph("readFromFileTypoInNodeAttribute");
+        Graph ref = new DefaultGraph("readFromFileTypoInNodeAttribute");
         ref.setStrict(false);
         ref.setAutoCreate(true);
         ref.addNode("1").setAttribute(GraphFormat.ATTRIBUTE, 0);
@@ -280,7 +279,7 @@ class GraphFormatTests {
      */
     @Test
     void readFromFileFailTypoInEdgeWeightSyntax() throws IOException {
-        Graph ref = new MultiGraph("readFromFileTypoInEdgeWeight");
+        Graph ref = new DefaultGraph("readFromFileTypoInEdgeWeight");
         ref.setStrict(false);
         ref.setAutoCreate(true);
         ref.addNode("1").setAttribute(GraphFormat.ATTRIBUTE, 0);
@@ -555,7 +554,7 @@ class GraphFormatTests {
 
     @Test
     void readExampleGraph02() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph02.grph", false);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph02.grph", false);
         assertTrue(GraphUtils.isUndirected(graph));
         assertEquals(39, graph.getEdgeCount());
         assertEquals(11, graph.getNodeCount());
@@ -566,7 +565,7 @@ class GraphFormatTests {
      */
     @Test
     void readExampleGraph04() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph04.grph", false);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph04.grph", false);
         assertTrue(GraphUtils.isDirected(graph));
         assertEquals(23, graph.getEdgeCount());
         assertEquals(10, graph.getNodeCount());
@@ -577,7 +576,7 @@ class GraphFormatTests {
      */
     @Test
     void readExampleGraph05() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph05.grph", false);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph05.grph", false);
         assertTrue(GraphUtils.isDirected(graph));
         assertEquals(20, graph.getEdgeCount());
         assertEquals(7, graph.getNodeCount());
@@ -588,7 +587,7 @@ class GraphFormatTests {
      */
     @Test
     void readExampleGraph06() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph06.grph", false);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph06.grph", false);
         assertTrue(GraphUtils.isDirected(graph));
         assertEquals(15, graph.getEdgeCount());
         assertEquals(11, graph.getNodeCount());
@@ -607,7 +606,7 @@ class GraphFormatTests {
      */
     @Test
     void readExampleGraph09() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph09.grph", false);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph09.grph", false);
         assertTrue(GraphUtils.isUndirected(graph));
         assertEquals(36, graph.getEdgeCount());
         assertEquals(12, graph.getNodeCount());
@@ -616,7 +615,7 @@ class GraphFormatTests {
     @Test
     void readThanWriteExampleGraph() throws IOException {
         String name = "graph02";
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph02.grph", true);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph02.grph", true);
         int rows = 0;
 
         GraphFormat.writeToFile(graph, getTestResourcePathMac());

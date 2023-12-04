@@ -1,5 +1,6 @@
 package gkap.aufgabe02;
 
+import gkap.aufgabe01.GraphUtils;
 import org.graphstream.graph.Graph;
 import org.graphstream.algorithm.ConnectedComponents;
 import org.junit.jupiter.api.Test;
@@ -63,9 +64,9 @@ class GraphGeneratorTest {
         int testEdgeCount = 0;
         Graph graph = GraphGenerator.createRandomGraph("success", testNodeCount, testEdgeCount);
 
-        assertEquals(graph.getEdgeCount(), testEdgeCount);
-        assertEquals(graph.getNodeCount(), testNodeCount);
-        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", testNodeCount, testEdgeCount));
+        assertEquals(testEdgeCount, graph.getEdgeCount());
+        assertEquals(testNodeCount, graph.getNodeCount());
+        assertFalse(GraphUtils.hasNegativeEdgeWeightOrNone(graph));
     }
 
     /**
@@ -78,9 +79,9 @@ class GraphGeneratorTest {
         int testEdgeCount = 25;
         Graph graph = GraphGenerator.createRandomGraph("success", testNodeCount, testEdgeCount);
 
-        assertEquals(graph.getEdgeCount(), testEdgeCount);
-        assertEquals(graph.getNodeCount(), testNodeCount);
-        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", testNodeCount, testEdgeCount));
+        assertEquals(testEdgeCount, graph.getEdgeCount());
+        assertEquals(testNodeCount, graph.getNodeCount());
+        assertFalse(GraphUtils.hasNegativeEdgeWeightOrNone(graph));
     }
 
 
@@ -152,9 +153,13 @@ class GraphGeneratorTest {
         int kantenZahl = 0;
 
         Graph testGraph = GraphGenerator.createRandomConnectedGraph("success", knotenZahl, kantenZahl);
+
         ConnectedComponents cc = new ConnectedComponents();
         cc.init(testGraph);
         assertEquals(1, cc.getConnectedComponentsCount());
+        assertEquals(1, testGraph.getNodeCount());
+        assertEquals(0, testGraph.getEdgeCount());
+        assertFalse(GraphUtils.hasNegativeEdgeWeightOrNone(testGraph));
     }
 
     /**
@@ -166,11 +171,15 @@ class GraphGeneratorTest {
     void createRandomConnectedGraphSuccess() {
         int knotenZahl = 20;
         int kantenZahl = 25;
-        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", knotenZahl, kantenZahl));
+
         Graph testGraph = GraphGenerator.createRandomConnectedGraph("success2", knotenZahl, kantenZahl);
+
         ConnectedComponents cc = new ConnectedComponents();
         cc.init(testGraph);
         assertEquals(1, cc.getConnectedComponentsCount());
+        assertEquals(knotenZahl, testGraph.getNodeCount());
+        assertEquals(kantenZahl, testGraph.getEdgeCount());
+        assertFalse(GraphUtils.hasNegativeEdgeWeightOrNone(testGraph));
     }
 
 }

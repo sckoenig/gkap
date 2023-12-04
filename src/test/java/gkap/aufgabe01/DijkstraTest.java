@@ -250,21 +250,21 @@ class DijkstraTest {
 
     @Test
     void calculateShortestPathsSuccessWithExampleGraph05() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph05.grph", true);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph05.grph", true);
 
         checkDijkstraResultTwoWay(graph, "v1", "v7");
     }
 
     @Test
     void calculateShortestPathsSuccessWithExampleGraph04() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph04.grph", true);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph04.grph", true);
 
         checkDijkstraResultTwoWay(graph, "s", "v8");
     }
 
     @Test
     void calculateShortestPathsSuccessWithExampleGraph08() throws IOException {
-        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap1/graph08.grph", true);
+        Graph graph = GraphFormat.readFromFile("src/main/resources/gkap/graph08.grph", true);
 
         checkDijkstraResultTwoWay(graph, "v1", "v8");
     }

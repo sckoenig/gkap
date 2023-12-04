@@ -2,6 +2,7 @@ package gkap;
 
 import gkap.aufgabe01.Dijkstra;
 import gkap.aufgabe01.GraphFormat;
+import gkap.aufgabe02.GraphGenerator;
 import gkap.aufgabe02.Kruskal;
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
@@ -24,15 +25,17 @@ public class GraphVisualizer {
         //utility
     }
 
+    private static final Random RANDOM = new Random();
+
     /**
      * Choose Use Case from 0-2.
      */
     enum Algorithm {
-        VISUALIZATION, DIJKSTRA, KRUSKAL
+        VISUALIZATION, DIJKSTRA, KRUSKAL, EULER
     }
 
     private static final String UI_STYLE = "ui.style";
-    private static final String DIRECTORY = "gkap1";
+    private static final String DIRECTORY = "gkap";
 
     /**
      * Utility Function, returns the absolute path of resource-directory.
@@ -68,27 +71,31 @@ public class GraphVisualizer {
         System.setProperty("org.graphstream.ui.renderer", "org.graphstream.ui.j2dviewer.J2DGraphRenderer"); //allows multiple edges and loops
 
         Map<Integer, String> fileMap = printCommandLineMenu();
-        Graph graphToVisualize = null;
+        Graph graphToVisualize;
         String graphToShow;
         Scanner cliReader = new Scanner(System.in);
 
         while (true) {
             graphToShow = selectGraphCommandLineMenu(fileMap);
             if (graphToShow == null) break; //when user uses "exit"
-            Algorithm algo = chooseAlgorithmFromCLI(cliReader);
 
             try {
+                if (!graphToShow.isEmpty()){
+                    graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, false);
+                } else {
+                    int nodes = RANDOM.nextInt(1, 500);
+                    int edges = RANDOM.nextInt(nodes, 1000);
+                    log(String.format("Zufälliger Graph mit %s Knoten und %s Kanten erzeugt.%n", nodes, edges));
+                    graphToVisualize = GraphGenerator.createRandomGraph("random", nodes, edges);
+                }
+
+                Algorithm algo = chooseAlgorithmFromCLI(cliReader);
+
                 switch (algo) {
-                    case DIJKSTRA -> {
-                        graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, true);
-                        runDijkstra(graphToVisualize, cliReader);
-                    }
-                    case KRUSKAL -> {
-                        graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, false);
-                        runKruskal(graphToVisualize);
-                    }
-                    case VISUALIZATION ->
-                        graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, false);
+                    case VISUALIZATION -> {} //nothing
+                    case DIJKSTRA -> runDijkstra(graphToVisualize, cliReader);
+                    case KRUSKAL -> runKruskal(graphToVisualize);
+                    case EULER -> {} // nothing yet
                 }
                 if (graphToVisualize != null) {
                     graphToVisualize.display();
@@ -139,7 +146,7 @@ public class GraphVisualizer {
      */
     private static String selectGraphCommandLineMenu(Map<Integer, String> fileMap) {
         log(">> mit eingabe \"exit\" beenden Sie das Programm");
-        log(String.format(">> Bitte Wählen sie eine Zahl zwischen 1 und %d", fileMap.size()));
+        log(String.format(">> Bitte Wählen sie eine Zahl zwischen 1 und %d, oder geben Sie \"random\" für einen zufälligen Graphen ein.", fileMap.size()));
 
         Scanner cliReader = new Scanner(System.in);
         String input;
@@ -155,9 +162,10 @@ public class GraphVisualizer {
                 break;
             }
 
-            //Ist die eingabe numerisch?
-            if (!input.matches("\\d+") || !fileMap.containsKey(Integer.parseInt(input))) { //wenn nein frage nach einer Gültigen zahl.
-                log("Bitte geben seine eine Zahl ein");
+            if (input.matches("random")) {
+                return "";
+            } else if (!input.matches("\\d+") || !fileMap.containsKey(Integer.parseInt(input))){
+                log("Bitte geben seine eine Zahl oder \"random\" ein");
             } else {
                 result = fileMap.get(Integer.parseInt(input)); // die Eingabe war eine Gültige zahl, welche einem Graphen zugeordnet werden kann.
             }

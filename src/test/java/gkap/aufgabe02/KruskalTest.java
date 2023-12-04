@@ -2,23 +2,13 @@ package gkap.aufgabe02;
 
 import gkap.aufgabe01.GraphFormat;
 import org.graphstream.algorithm.Prim;
-import org.graphstream.graph.*;
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.graphstream.graph.implementations.SingleGraph;
-import org.graphstream.stream.AttributeSink;
-import org.graphstream.stream.ElementSink;
-import org.graphstream.stream.GraphParseException;
-import org.graphstream.stream.Sink;
-import org.graphstream.stream.file.FileSink;
-import org.graphstream.stream.file.FileSource;
-import org.graphstream.ui.view.Viewer;
-import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -128,14 +118,13 @@ class KruskalTest {
     private final int edgeCount1 = 20000;
     private final int edgeCount2 = 700000;
 
-
     @Test
-    void randomizedConnectedGraphKruskal(){
+    void compareKruskalPrimOnRandomizedConnectedGraph(){
         int edgeCount3 = random.nextInt(nodeCount3-1, 500001);
-        Graph graph = GraphGenerator.createRandomConnectedGraph("1", nodeCount1, edgeCount1);
+        Graph graph1 = GraphGenerator.createRandomConnectedGraph("1", nodeCount1, edgeCount1);
         Graph graph2 = GraphGenerator.createRandomConnectedGraph("2", nodeCount2, edgeCount2);
         Graph graph3 = GraphGenerator.createRandomConnectedGraph("3", nodeCount3, edgeCount3);
-        kruskalPrimCompare(graph);
+        kruskalPrimCompare(graph1);
         kruskalPrimCompare(graph2);
         kruskalPrimCompare(graph3);
     }
@@ -148,7 +137,7 @@ class KruskalTest {
         int edgeCount3 = random.nextInt(0, 500000);
         Graph graph1 = GraphGenerator.createRandomGraph("1", nodeCount1, edgeCount1);
         Graph graph2 = GraphGenerator.createRandomGraph("2", nodeCount2, edgeCount2);
-        Graph graph3 = GraphGenerator.createRandomGraph("1", nodeCount3, edgeCount3);
+        Graph graph3 = GraphGenerator.createRandomGraph("3", nodeCount3, edgeCount3);
 
         kruskalPrimCompare(graph1);
         kruskalPrimCompare(graph2);
@@ -172,7 +161,7 @@ class KruskalTest {
         double gsWeight = prim.getTreeWeight();
 
         int count = 0;
-        for (Edge value : gsMsf) {
+        for (Edge ignored : gsMsf) {
             count++;
         }
         assertEquals(count, msf.size());

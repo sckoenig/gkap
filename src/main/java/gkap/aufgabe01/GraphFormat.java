@@ -77,7 +77,7 @@ public class GraphFormat {
             String name = graphMatcher.group(GRAPH_NAME);
             boolean directed = graphMatcher.group(DIRECTION).equals("directed");
 
-            if (directed || !simpleGraph) {
+            if (!simpleGraph) {
                 graph = new MultiGraph(name);
             } else graph = new DefaultGraph(name);
 

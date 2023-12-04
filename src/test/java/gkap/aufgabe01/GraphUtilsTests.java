@@ -66,6 +66,28 @@ class GraphUtilsTests {
     }
 
     @Test
+    void hasNoEdgeWeightFalse() {
+        Graph testGraph = new DefaultGraph("Testgraph");
+        testGraph.addNode("v1");
+        testGraph.addNode("v2");
+        testGraph.addEdge("e1", "v1", "v2").addAttribute(GraphFormat.WEIGHT, 100);
+        testGraph.addEdge("e2", "v1", "v1").addAttribute(GraphFormat.WEIGHT, 200);
+
+        assertFalse(GraphUtils.hasNoEdgeWeight(testGraph));
+    }
+
+    @Test
+    void hasNoEdgeWeightTrue() {
+        Graph testGraph = new DefaultGraph("Testgraph");
+        testGraph.addNode("v1");
+        testGraph.addNode("v2");
+        testGraph.addEdge("e1", "v1", "v2").addAttribute(GraphFormat.WEIGHT, 100);
+        testGraph.addEdge("e2", "v1", "v1");
+
+        assertTrue(GraphUtils.hasNoEdgeWeight(testGraph));
+    }
+
+    @Test
     void hasNegativeEdgesTrueNoEdgeWeight() {
         Graph testGraph = new DefaultGraph("Testgraph");
         testGraph.addNode("v1");
