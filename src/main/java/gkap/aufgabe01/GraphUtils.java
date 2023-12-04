@@ -54,6 +54,14 @@ public class GraphUtils {
     }
 
     /**
+     * Checks if the given graph has no egde costs
+     * @return true, if all edges have costs, false otherwise
+     */
+    public static boolean hasNoEdgeWeight(Graph graph) {
+        return graph.getEdgeSet().stream().anyMatch(e -> e.getAttribute(WEIGHT) == null);
+    }
+
+    /**
      * Checks if two graphs are equal. Two graphs are considered equal, if they contain the same nodes and edges
      * and equal attributes on each.
      * @param ref reference graph

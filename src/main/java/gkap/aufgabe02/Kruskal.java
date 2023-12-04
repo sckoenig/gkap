@@ -64,7 +64,7 @@ public class Kruskal {
      * @param graph graph to run Kruskal on
      */
     private void checkPreconditions(Graph graph) {
-        if (GraphUtils.isDirected(graph) || GraphUtils.hasNegativeEdgeWeightOrNone(graph))
+        if (GraphUtils.isDirected(graph) || GraphUtils.hasNoEdgeWeight(graph))
             throw new IllegalArgumentException("Preconditions unfulfilled");
     }
 

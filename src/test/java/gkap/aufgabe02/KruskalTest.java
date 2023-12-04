@@ -86,16 +86,16 @@ class KruskalTest {
     }
 
     /**
-     * Graph with negative edge weights
+     * Graph with no edge weights
      * Expected behaviour: throws an IllegalArgument Exception
      */
     @Test
-    void initializeKruskalFailInputGraphNegativeEdgeWeights() {
+    void initializeKruskalFailInputGraphNoEdgeWeights() {
         Graph testGraphNegativeEdgeWeights = new DefaultGraph("testGraphNegativeEdgeWeights");
         testGraphNegativeEdgeWeights.addNode("v1");
         testGraphNegativeEdgeWeights.addNode("v2");
         testGraphNegativeEdgeWeights.addNode("v3");
-        testGraphNegativeEdgeWeights.addEdge("e1", "v1", "v2").addAttribute("weight", -15);
+        testGraphNegativeEdgeWeights.addEdge("e1", "v1", "v2");
         testGraphNegativeEdgeWeights.addEdge("e2", "v2", "v3").addAttribute("weight", 15);
 
 
