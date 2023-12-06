@@ -1,5 +1,7 @@
-package gkap.aufgabe02;
+package gkap.aufgabe02.measurements;
 
+import gkap.aufgabe02.GraphGenerator;
+import gkap.aufgabe02.Kruskal;
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 
@@ -11,7 +13,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-public class KruskalDemo {
+public class KruskalMeasuring {
 
 
     private static final int NODE_COUNT = 100;
