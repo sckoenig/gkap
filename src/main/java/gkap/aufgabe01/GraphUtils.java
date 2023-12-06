@@ -6,6 +6,8 @@ import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
 
 
+import java.util.List;
+
 import static gkap.aufgabe01.GraphFormat.WEIGHT;
 
 /**
@@ -62,6 +64,16 @@ public class GraphUtils {
     }
 
     /**
+     * Colors the given edges in red for visualization.
+     * @param edges edges to color
+     */
+    public static void colorEdgesInRed(List<Edge> edges){
+        for (Edge edge: edges) {
+            edge.setAttribute("ui.style", "fill-color: red; size: 2px;");
+        }
+    }
+
+    /**
      * Checks if two graphs are equal. Two graphs are considered equal, if they contain the same nodes and edges
      * and equal attributes on each.
      * @param ref reference graph
@@ -108,4 +120,5 @@ public class GraphUtils {
         }
         return sub.isDirected() == ref.isDirected() && subWeight == null && refWeight == null;
     }
+
 }

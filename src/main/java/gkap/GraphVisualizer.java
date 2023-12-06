@@ -2,6 +2,7 @@ package gkap;
 
 import gkap.aufgabe01.Dijkstra;
 import gkap.aufgabe01.GraphFormat;
+import gkap.aufgabe01.GraphUtils;
 import gkap.aufgabe02.GraphGenerator;
 import gkap.aufgabe02.Kruskal;
 import org.graphstream.graph.Edge;
@@ -28,12 +29,15 @@ public class GraphVisualizer {
     private static final Random RANDOM = new Random();
 
     /**
-     * Choose Use Case from 0-2.
+     * Choose Use Case from 0-3.
      */
     enum Algorithm {
         VISUALIZATION, DIJKSTRA, KRUSKAL, EULER
     }
 
+    private static final int MIN_NODES = 1;
+    private static final int MAX_NODES = 200;
+    private static final int MAX_EDGES = 400;
     private static final String UI_STYLE = "ui.style";
     private static final String DIRECTORY = "gkap";
 
@@ -83,8 +87,8 @@ public class GraphVisualizer {
                 if (!graphToShow.isEmpty()){
                     graphToVisualize = GraphFormat.readFromFile(getTestResourcePath() + DIRECTORY + "\\" + graphToShow, false);
                 } else {
-                    int nodes = RANDOM.nextInt(1, 500);
-                    int edges = RANDOM.nextInt(nodes, 1000);
+                    int nodes = RANDOM.nextInt(MIN_NODES, MAX_NODES);
+                    int edges = RANDOM.nextInt(nodes, MAX_EDGES);
                     log(String.format("Zufälliger Graph mit %s Knoten und %s Kanten erzeugt.%n", nodes, edges));
                     graphToVisualize = GraphGenerator.createRandomGraph("random", nodes, edges);
                 }
@@ -92,17 +96,22 @@ public class GraphVisualizer {
                 Algorithm algo = chooseAlgorithmFromCLI(cliReader);
 
                 switch (algo) {
-                    case VISUALIZATION -> {} //nothing
+                    case VISUALIZATION -> {
+                        //do nothing
+                    }
                     case DIJKSTRA -> runDijkstra(graphToVisualize, cliReader);
                     case KRUSKAL -> runKruskal(graphToVisualize);
-                    case EULER -> {} // nothing yet
+                    case EULER -> {
+                        //nothing yet
+                    }
                 }
                 if (graphToVisualize != null) {
                     graphToVisualize.display();
                     log("Bewundern sie diesen schönen Graph!");
                 }
+
             } catch (Exception e) {
-                System.err.printf("%s%n", e.getMessage());
+                log(e.getMessage());
             } finally {
                 log("Nochmal?");
             }
@@ -196,10 +205,9 @@ public class GraphVisualizer {
     private static void runKruskal(Graph graph){
         Kruskal kruskal = new Kruskal(graph);
         List<Edge> minimumSpanningForest = kruskal.findMinimumSpanningForest();
-        for (Edge edge: minimumSpanningForest) {
-            edge.setAttribute(UI_STYLE, "fill-color: red; size: 2px;");
-        }
-        log("Gesamtgewicht: "+kruskal.getWeight());
+
+        GraphUtils.colorEdgesInRed(minimumSpanningForest);
+        log("Gesamtgewicht: " + kruskal.getWeight());
     }
 
     /**

@@ -7,6 +7,7 @@ import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.graphstream.graph.implementations.SingleGraph;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -15,68 +16,46 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class KruskalTest {
 
-    private Graph getTestGraph(){
-        Graph graph = new MultiGraph("connectedSimple");
-        graph.setStrict(false);
-        graph.setAutoCreate(true);
-        graph.addEdge("e1", "v1", "v3").addAttribute(GraphFormat.WEIGHT, 2);
-        graph.addEdge("e2", "v4", "v6").addAttribute(GraphFormat.WEIGHT, 4);
-        graph.addEdge("e3", "v1", "v2").addAttribute(GraphFormat.WEIGHT, 5);
-        graph.addEdge("e4", "v1", "v4").addAttribute(GraphFormat.WEIGHT, 5);
-        graph.addEdge("e5", "v4", "v5").addAttribute(GraphFormat.WEIGHT, 7);
-        graph.addEdge("e6", "v5", "v1").addAttribute(GraphFormat.WEIGHT, 9);
-        graph.addEdge("e7", "v6", "v3").addAttribute(GraphFormat.WEIGHT, 10);
-        graph.addEdge("e8", "v3", "v2").addAttribute(GraphFormat.WEIGHT, 10);
-        graph.addEdge("e9", "v4", "v3").addAttribute(GraphFormat.WEIGHT, 11);
+    private Graph testGraph;
 
-        return graph;
+    @BeforeEach
+    void buildTestGraph() {
+        testGraph = new MultiGraph("connectedSimple");
+        testGraph.setStrict(false);
+        testGraph.setAutoCreate(true);
+        testGraph.addEdge("e1", "v1", "v3").addAttribute(GraphFormat.WEIGHT, 2);
+        testGraph.addEdge("e2", "v4", "v6").addAttribute(GraphFormat.WEIGHT, 4);
+        testGraph.addEdge("e3", "v1", "v2").addAttribute(GraphFormat.WEIGHT, 5);
+        testGraph.addEdge("e4", "v1", "v4").addAttribute(GraphFormat.WEIGHT, 5);
+        testGraph.addEdge("e5", "v4", "v5").addAttribute(GraphFormat.WEIGHT, 7);
+        testGraph.addEdge("e6", "v5", "v1").addAttribute(GraphFormat.WEIGHT, 9);
+        testGraph.addEdge("e7", "v6", "v3").addAttribute(GraphFormat.WEIGHT, 10);
+        testGraph.addEdge("e8", "v3", "v2").addAttribute(GraphFormat.WEIGHT, 10);
+        testGraph.addEdge("e9", "v4", "v3").addAttribute(GraphFormat.WEIGHT, 11);
     }
 
-    /* 3: Kruskal Tests */
+     /* Kruskal Tests:
+       ÄK1:     directed Graph                  ->  Exception
+       ÄK2:     no edge weights                 ->  Exception
+       ÄK3:     undirected Graph with weights   ->  MSF and Weight
+     */
 
     /**
-     * ÄK3: undirected graph with positive edge weights.
-     * Expected Behavior: MSF as List of edges and correct weight.
+     * ÄK1 : directed Graph
+     * expected Behaviour: Throw Exception
      */
     @Test
-    void calculateMinimumSpanningForestSuccessConnectedSimpleGraph() {
-        Graph graph = getTestGraph();
-        kruskalGsKruskalCompare(graph, true);
+    void calculatedMinimumSpanningForestDirecedGraphFail() {
+        Graph directedFailGraph = new SingleGraph("directedFailGraph");
+        directedFailGraph.setStrict(false);
+        directedFailGraph.setAutoCreate(true);
+
+        directedFailGraph.addEdge("AB", "A", "B", true);
+        assertThrows(IllegalArgumentException.class, () -> new Kruskal(directedFailGraph));
     }
 
     /**
-     * ÄK3: undirected graph with positive edge weights.
-     * Expected Behavior: MSF as List of edges and correct weight.
-     */
-    @Test
-    void calculateMinimumSpanningForestSuccessConnectedMultiGraph() {
-        Graph graph = getTestGraph();
-        graph.addEdge("e10", "v1", "v1").addAttribute(GraphFormat.WEIGHT, 2);
-        graph.addEdge("e11", "v1", "v2").addAttribute(GraphFormat.WEIGHT, 6);
-        graph.addEdge("e12", "v1", "v3").addAttribute(GraphFormat.WEIGHT, 3);
-        graph.addEdge("e13", "v3", "v3").addAttribute(GraphFormat.WEIGHT, 2);
-        graph.addEdge("e14", "v5", "v4").addAttribute(GraphFormat.WEIGHT, 8);
-
-        kruskalGsKruskalCompare(graph, true);
-    }
-
-    /**
-     * ÄK3: undirected graph with positive edge weights.
-     * Expected Behavior: MSF as List of edges and correct weight.
-     */
-    @Test
-    void calculateMinimumSpanningForestSuccessUnconnectedGraph() {
-        Graph graph = getTestGraph();
-        graph.addEdge("e10", "v7", "v8").addAttribute(GraphFormat.WEIGHT, 2);
-        graph.addEdge("e11", "v7", "v9").addAttribute(GraphFormat.WEIGHT, 3);
-        graph.addEdge("e12", "v7", "v9").addAttribute(GraphFormat.WEIGHT, 1);
-        graph.addEdge("e13", "v8", "v9").addAttribute(GraphFormat.WEIGHT, 1);
-
-        kruskalGsKruskalCompare(graph, true);
-    }
-
-    /**
-     * Graph with no edge weights
+     * ÄK2: Graph with no edge weights
      * Expected behaviour: throws an IllegalArgument Exception
      */
     @Test
@@ -88,24 +67,47 @@ class KruskalTest {
         testGraphNegativeEdgeWeights.addEdge("e1", "v1", "v2");
         testGraphNegativeEdgeWeights.addEdge("e2", "v2", "v3").addAttribute("weight", 15);
 
-
         assertThrows(IllegalArgumentException.class, () -> new Kruskal(testGraphNegativeEdgeWeights));
     }
 
-
     /**
-     * ÄK1 : directed Graph
-     * expected Behaviour: Throw Exception
+     * ÄK3: undirected graph with positive edge weights.
+     * Expected Behavior: MSF as List of edges and correct weight.
      */
     @Test
-    void calculatedMinimumSpanningForestDirecedGraphFail(){
-        Graph directedFailGraph = new SingleGraph("directedFailGraph");
-        directedFailGraph.setStrict(false);
-        directedFailGraph.setAutoCreate(true);
-
-        directedFailGraph.addEdge("AB","A","B",true);
-        assertThrows(IllegalArgumentException.class,() -> new Kruskal(directedFailGraph));
+    void calculateMinimumSpanningForestSuccessConnectedSimpleGraph() {
+        kruskalGsKruskalCompare(testGraph, true);
     }
+
+    /**
+     * ÄK3: undirected graph with positive edge weights.
+     * Expected Behavior: MSF as List of edges and correct weight.
+     */
+    @Test
+    void calculateMinimumSpanningForestSuccessConnectedMultiGraph() {
+        testGraph.addEdge("e10", "v1", "v1").addAttribute(GraphFormat.WEIGHT, 2);
+        testGraph.addEdge("e11", "v1", "v2").addAttribute(GraphFormat.WEIGHT, 6);
+        testGraph.addEdge("e12", "v1", "v3").addAttribute(GraphFormat.WEIGHT, 3);
+        testGraph.addEdge("e13", "v3", "v3").addAttribute(GraphFormat.WEIGHT, 2);
+        testGraph.addEdge("e14", "v5", "v4").addAttribute(GraphFormat.WEIGHT, 8);
+
+        kruskalGsKruskalCompare(testGraph, true);
+    }
+
+    /**
+     * ÄK3: undirected graph with positive edge weights.
+     * Expected Behavior: MSF as List of edges and correct weight.
+     */
+    @Test
+    void calculateMinimumSpanningForestSuccessUnconnectedGraph() {
+        testGraph.addEdge("e10", "v7", "v8").addAttribute(GraphFormat.WEIGHT, 2);
+        testGraph.addEdge("e11", "v7", "v9").addAttribute(GraphFormat.WEIGHT, 3);
+        testGraph.addEdge("e12", "v7", "v9").addAttribute(GraphFormat.WEIGHT, 1);
+        testGraph.addEdge("e13", "v8", "v9").addAttribute(GraphFormat.WEIGHT, 1);
+
+        kruskalGsKruskalCompare(testGraph, true);
+    }
+
 
 
     /* Randomized Tests */
@@ -119,8 +121,8 @@ class KruskalTest {
     private final int edgeCount2 = 700000;
 
     @Test
-    void compareKruskalPrimOnRandomizedConnectedGraph(){
-        int edgeCount3 = random.nextInt(nodeCount3-1, 500001);
+    void compareKruskalPrimOnRandomizedConnectedGraph() {
+        int edgeCount3 = random.nextInt(nodeCount3 - 1, 500001);
         Graph graph1 = GraphGenerator.createRandomConnectedGraph("1", nodeCount1, edgeCount1);
         Graph graph2 = GraphGenerator.createRandomConnectedGraph("2", nodeCount2, edgeCount2);
         Graph graph3 = GraphGenerator.createRandomConnectedGraph("3", nodeCount3, edgeCount3);
@@ -147,9 +149,10 @@ class KruskalTest {
     /**
      * Compares our Kruskal implementation against graphstream's Prim Implementation by
      * comparing the weight and edgecount of the resulting minimum spanning forests.
+     *
      * @param graph graph to compare on
      */
-    private void kruskalPrimCompare(Graph graph){
+    private void kruskalPrimCompare(Graph graph) {
         Kruskal kruskal = new Kruskal(graph);
         List<Edge> msf = kruskal.findMinimumSpanningForest();
         int weight = kruskal.getWeight();
@@ -172,10 +175,11 @@ class KruskalTest {
      * Compares Kruskal results with GraphStream implementation by comparing the weight and edgecount of the
      * resulting minimum spanning forests.
      * Checks for equal edges, if onlyOneMsfPossible is set to true.
-     * @param graph graph to test on
+     *
+     * @param graph              graph to test on
      * @param onlyOneMsfPossible if the given graph contains only one possible minimum spanning forest
      */
-    private void kruskalGsKruskalCompare(Graph graph, boolean onlyOneMsfPossible){
+    private void kruskalGsKruskalCompare(Graph graph, boolean onlyOneMsfPossible) {
         Kruskal kruskal = new Kruskal(graph);
         List<Edge> msf = kruskal.findMinimumSpanningForest();
         int weight = kruskal.getWeight();

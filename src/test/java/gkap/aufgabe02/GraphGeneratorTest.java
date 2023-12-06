@@ -9,7 +9,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GraphGeneratorTest {
 
-    /* 1: Create Random Graph */
+    /* 1: Create Random Graph
+       ÄK1:     n < 1,        ->  Exception
+       ÄK2:     m < 0,        ->  Exception
+       ÄK3:     name invalid  ->  Exception
+       ÄK4:     valid graph   ->  random Graph
+     */
 
     /**
      * ÄK1: nodeCount < 1
@@ -20,11 +25,9 @@ class GraphGeneratorTest {
         int edgeCountOK = 2;
         int nodeCountFail1 = 0;
         int nodeCountFail2 = -1;
-        int nodeCountOK = 1;
 
         assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomGraph("fail", nodeCountFail1, edgeCountOK));
         assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomGraph("fail", nodeCountFail2, edgeCountOK));
-        assertDoesNotThrow(() -> GraphGenerator.createRandomConnectedGraph("success", nodeCountOK, edgeCountOK));
     }
 
     /**
@@ -39,9 +42,6 @@ class GraphGeneratorTest {
         int knotenZahlOK = 2;
         int kantenZahlFail = -1;
         assertThrows(IllegalArgumentException.class, () -> GraphGenerator.createRandomGraph("fehlschlag", knotenZahlOK, kantenZahlFail));
-
-        int kantenZahlOk = 1;
-        assertDoesNotThrow(() -> GraphGenerator.createRandomGraph("Erfolg", knotenZahlOK, kantenZahlOk));
     }
 
     /**
@@ -85,7 +85,13 @@ class GraphGeneratorTest {
     }
 
 
-    /* 2: Create Random Connected Graph */
+    /* 2: Create Random Connected Graph
+       ÄK1:     n < 1,        ->  Exception
+       ÄK2:     m < 0,        ->  Exception
+       ÄK3:     m < (n-1),    ->  Exception
+       ÄK4:     name invalid  ->  Exception
+       ÄK5:     valid graph   ->  random Graph
+     */
 
     /**
      * ÄK1: nodeCount < 0
@@ -144,7 +150,7 @@ class GraphGeneratorTest {
     }
 
     /**
-     * ÄK 5 : egdecase nodeCount = 1
+     * ÄK 5.1: egdecase nodeCount = 1
      * Expected behavior: Graph with one node and one connected component.
      */
     @Test
@@ -163,8 +169,7 @@ class GraphGeneratorTest {
     }
 
     /**
-     * ÄK 5 : nodeCount > 1
-     * egdeCount > nodeCount
+     * ÄK 5.2: nodeCount > 1 and egdeCount > nodeCount
      * Expected behavior: Randomized graph with one connected component.
      */
     @Test

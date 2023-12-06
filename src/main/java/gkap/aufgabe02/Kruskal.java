@@ -23,6 +23,7 @@ public class Kruskal {
 
     public Kruskal(Graph graph) {
         checkPreconditions(graph);
+
         this.graph = graph;
         this.edges = new ArrayList<>();
     }
@@ -32,10 +33,12 @@ public class Kruskal {
      * @return Edges of the MSF
      */
     public List<Edge> findMinimumSpanningForest() {
+        /* sort edges by weight */
         List<Edge> sortedEdges = new ArrayList<>(graph.getEdgeSet());
         sortedEdges.sort(Comparator.comparingInt(e -> e.getAttribute(GraphFormat.WEIGHT)));
-        DisjointSets<Node> nodeDisjointSets = new DisjointSets<>();
 
+        /* build minimum spanning forest */
+        DisjointSets<Node> nodeDisjointSets = new DisjointSets<>();
         for (Node node : graph.getNodeSet()) {
             nodeDisjointSets.add(node); // MAKE-SET(v)
         }
@@ -45,7 +48,7 @@ public class Kruskal {
             if (!nodeDisjointSets.inSameSet(node0, node1)) { // FIND-SET(u) != FIND-SET(v)
                 edges.add(edge); // EF := EF ∪ e_i
                 weight = weight + (int) edge.getAttribute(GraphFormat.WEIGHT);
-                nodeDisjointSets.union(node1, node0); // UNION(v,u)
+                nodeDisjointSets.union(node0, node1); // UNION(v,u)
             }
         }
         return edges;
