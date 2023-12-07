@@ -38,17 +38,18 @@ public class Kruskal {
         sortedEdges.sort(Comparator.comparingInt(e -> e.getAttribute(GraphFormat.WEIGHT)));
 
         /* build minimum spanning forest */
-        DisjointSets<Node> nodeDisjointSets = new DisjointSets<>();
+        DisjointSets<Node> disjointSets = new DisjointSets<>();
         for (Node node : graph.getNodeSet()) {
-            nodeDisjointSets.add(node); // MAKE-SET(v)
+            disjointSets.add(node); // MAKE-SET(v)
         }
         for (Edge edge : sortedEdges) {
+            //note: more efficient to stop when we have nodeCount-1 edges
             Node node0 = edge.getNode0();
             Node node1 = edge.getNode1();
-            if (!nodeDisjointSets.inSameSet(node0, node1)) { // FIND-SET(u) != FIND-SET(v)
+            if (!disjointSets.inSameSet(node0, node1)) { // FIND-SET(u) != FIND-SET(v)
                 edges.add(edge); // EF := EF ∪ e_i
                 weight = weight + (int) edge.getAttribute(GraphFormat.WEIGHT);
-                nodeDisjointSets.union(node0, node1); // UNION(v,u)
+                disjointSets.union(node0, node1); // UNION(v,u)
             }
         }
         return edges;

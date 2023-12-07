@@ -43,7 +43,7 @@ public class GraphGenerator {
         for (int edgeId = 0; edgeId < edgeCount; edgeId++) {
             node1 = NODE + RAND.nextInt(nodeCount);
             node2 = NODE + RAND.nextInt(nodeCount);
-            graph.addEdge(EDGE + edgeId, node1, node2).setAttribute(GraphFormat.WEIGHT, RAND.nextInt( MIN_WEIGHT, maxWeight));
+            graph.addEdge(EDGE + edgeId, node1, node2).setAttribute(GraphFormat.WEIGHT, RAND.nextInt(MIN_WEIGHT, maxWeight));
         }
         return graph;
     }
