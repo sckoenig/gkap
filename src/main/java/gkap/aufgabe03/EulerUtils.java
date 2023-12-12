@@ -24,7 +24,8 @@ public class EulerUtils {
 
     /**
      * Generates an eulergraph, that can contain multiple edges and loops.
-     * @param name name of the graph, must not be null or empty
+     *
+     * @param name  name of the graph, must not be null or empty
      * @param nodes number of nodes, must be > 0
      * @param edges number of egdes, must be >= nodes
      * @return euler graph
@@ -69,6 +70,7 @@ public class EulerUtils {
 
     /**
      * Checks whether the given graph is eulerian (connected, undirected, only even node degrees).
+     *
      * @param graph graph to check
      * @return true, is eulerian, false otherwise
      */
@@ -78,27 +80,41 @@ public class EulerUtils {
 
     /**
      * Checks whether the given tour is an eulerian tour for the given graph.
+     *
      * @param graph graph
-     * @param tour tour
+     * @param tour  tour
      * @return true, is the tour is an eulerian tour for the graph, false otherwise
      */
     public static boolean isEulerianTour(Graph graph, List<Edge> tour) {
-        if (graph == null || tour == null) throw new IllegalArgumentException();
+        if (graph == null || tour == null) throw new IllegalArgumentException("Preconditions unfulfilled");
+        int tourSize = tour.size();
 
-        //2: each edge of graph in tour
-        if (tour.size() != graph.getEdgeCount()) return false;
-        //3: each edge only once
-        if (new HashSet<>(tour).size() != tour.size()) return false;
+        if (tourSize != graph.getEdgeCount()) return false; // each edge of graph in tour
+        if (new HashSet<>(tour).size() != tourSize) return false; // each edge only once
 
-        //1+4: Start node == end node && edge0-edge1 share one node
-        for (int i = 0; i < tour.size(); i++) {
-           if (!shareNode(tour.get(i), tour.get(i+1 % tour.size()))) return false;
+        // egdes are in graph & sequential
+        Node currentNode = getSharingNode(tour.get(0), tour.get(tourSize-1));
+        Edge currentEdge;
+        for (int i = 0; i < tourSize; i++) {
+            currentEdge = tour.get(i);
+            if (!graph.getEdgeSet().contains(currentEdge)) return false; //egdes are in graph
+            currentNode = currentEdge.getOpposite(currentNode);
+            if (!sharingNode(currentEdge, tour.get((i+1)%tourSize), currentNode)) return false; //sequential
         }
         return true;
     }
 
-    private static boolean shareNode(Edge edge0, Edge edge1){
-        return edge0.getNode0() == edge1.getNode0() || edge0.getNode0() == edge1.getNode1() ||
-                edge0.getNode1() == edge1.getNode1() || edge0.getNode1() == edge1.getNode0();
+    private static boolean sharingNode(Edge edge0, Edge edge1, Node node) {
+        return edge0.getOpposite(node) != null && edge1.getOpposite(node) != null;
+    }
+
+    private static Node getSharingNode(Edge edge0, Edge edge1){
+        if (sharingNode(edge0, edge1, edge0.getSourceNode())){
+            return edge0.getSourceNode();
+        }
+        if (sharingNode(edge0, edge1, edge0.getTargetNode())){
+            return edge0.getTargetNode();
+        }
+        return null;
     }
 }
