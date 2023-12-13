@@ -2,14 +2,12 @@ package gkap.aufgabe03;
 
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
+import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.MultiGraph;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,7 +39,9 @@ class EulerUtilsTest {
     @Test
     void isEulerianTourFalseTourSizeTooSmall(){
         int[] notEulerian = new int[]{1, 2, 3, 4, 5};
-        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, arrayToEdgeList(singleEulerGraph, notEulerian)));
+        Tour notEulerianTour = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(singleEulerGraph, notEulerian));
+
+        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, notEulerianTour));
     }
 
     /**
@@ -50,7 +50,9 @@ class EulerUtilsTest {
     @Test
     void isEulerianTourFalseStartAndEndDifferent(){
         int[] notEulerian = new int[]{1, 7, 9, 8, 2, 3, 4, 6, 5};
-        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, arrayToEdgeList(singleEulerGraph, notEulerian)));
+        Tour notEulerianTour = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(singleEulerGraph, notEulerian));
+
+        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, notEulerianTour));
     }
 
     /**
@@ -59,7 +61,9 @@ class EulerUtilsTest {
     @Test
     void isEulerianTourFalseTourHasDuplicateEdges(){
         int[] notEulerian = new int[]{1, 7, 9, 8, 2, 2, 3, 4, 5};
-        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, arrayToEdgeList(singleEulerGraph, notEulerian)));
+        Tour notEulerianTour = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(singleEulerGraph, notEulerian));
+
+        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, notEulerianTour));
     }
 
     /**
@@ -69,8 +73,11 @@ class EulerUtilsTest {
     void isEulerianTourFalseEdgesNotSequential(){
         int[] notEulerian1 = new int[]{7, 5, 4, 2, 3, 9, 6, 1, 8};
         int[] notEulerian2 = new int[]{6, 7, 9, 8, 5, 4, 3, 2, 1};
-        //assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, arrayToEdgeList(singleEulerGraph, notEulerian1)));
-        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, arrayToEdgeList(singleEulerGraph, notEulerian2)));
+        Tour notEulerianTour1 = new Tour(singleEulerGraph.getNode("2"), arrayToEdgeList(singleEulerGraph, notEulerian1));
+        Tour notEulerianTour2 = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(singleEulerGraph, notEulerian2));
+
+        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, notEulerianTour1));
+        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, notEulerianTour2));
     }
 
     /**
@@ -78,8 +85,9 @@ class EulerUtilsTest {
      */
     @Test
     void isEulerianTourFalseWrongEdges(){
-        int[] wrongTour = new int[]{1, 8, 9, 7, 2, 3, 4, 5, 6};
-        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, arrayToEdgeList(multiEulerGraph, wrongTour)));
+        int[] wrong = new int[]{1, 8, 9, 7, 2, 3, 4, 5, 6};
+        Tour wrongTour = new Tour(singleEulerGraph.getNode("1"),  arrayToEdgeList(multiEulerGraph, wrong));
+        assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, wrongTour));
     }
 
     /**
@@ -87,14 +95,18 @@ class EulerUtilsTest {
      */
     @Test
     void isEulerianTourTrueSingleGraph(){
+        Node startNode1 = singleEulerGraph.getNode("1");
+        Node startNode2 = singleEulerGraph.getNode("4");
+        Node startNode3 = singleEulerGraph.getNode("2");
+        Node startNode4 = singleEulerGraph.getNode("1");
         int[] euler1 = new int[]{1, 8, 9, 7, 2, 3, 4, 5, 6};
         int[] euler2 = new int[]{8, 7, 9, 3, 2, 1, 6, 5, 4};
         int[] euler3 = new int[]{2, 3, 4, 5, 6, 1, 8, 9, 7};
-        List<Edge> eulerTour1 = arrayToEdgeList(singleEulerGraph, euler1);
-        List<Edge> eulerTour2 = arrayToEdgeList(singleEulerGraph, euler2);
-        List<Edge> eulerTour3 = arrayToEdgeList(singleEulerGraph, euler3);
-        List<Edge> eulerTour4 = new ArrayList<>(eulerTour1);
-        Collections.reverse(eulerTour4);
+        int[] euler4 = new int[]{6, 5, 4, 3, 2, 7, 9, 8, 1};
+        Tour eulerTour1 = new Tour(startNode1, arrayToEdgeList(singleEulerGraph, euler1));
+        Tour eulerTour2 = new Tour(startNode2, arrayToEdgeList(singleEulerGraph, euler2));
+        Tour eulerTour3 = new Tour(startNode3, arrayToEdgeList(singleEulerGraph, euler3));
+        Tour eulerTour4 = new Tour(startNode4, arrayToEdgeList(singleEulerGraph, euler4));
 
         assertTrue(EulerUtils.isEulerianTour(this.singleEulerGraph, eulerTour1));
         assertTrue(EulerUtils.isEulerianTour(this.singleEulerGraph, eulerTour2));
@@ -107,19 +119,33 @@ class EulerUtilsTest {
      */
     @Test
     void isEulerianTourTrueMultiGraph(){
+        Node startNode1 = multiEulerGraph.getNode("1");
+        Node startNode2 = multiEulerGraph.getNode("6");
+        Node startNode3 = multiEulerGraph.getNode("1");
         int[] euler1 = new int[]{12, 1, 15, 6, 7, 8, 9, 5, 4, 13, 3, 2, 14, 10, 11, 16};
-        int[] euler3 = new int[]{7, 14, 5, 4, 8, 10, 9, 13, 3, 2, 15, 12, 1, 11, 16, 6};
-        List<Edge> eulerTour1 = arrayToEdgeList(multiEulerGraph, euler1);
-        List<Edge> eulerTour2 = new ArrayList<>(eulerTour1);
-        Collections.reverse(eulerTour2);
-        List<Edge> eulerTour3 = arrayToEdgeList(multiEulerGraph, euler3);
-        List<Edge> eulerTour4 = new ArrayList<>(eulerTour3);
-        Collections.reverse(eulerTour4);
+        int[] euler2 = new int[]{7, 14, 5, 4, 8, 10, 9, 13, 3, 2, 15, 12, 1, 11, 16, 6};
+        int[] euler3 = new int[]{16, 11, 10, 14, 2, 3, 13, 4, 5, 9, 8, 7, 6, 15, 1, 12};
+
+        Tour eulerTour1 = new Tour(startNode1, arrayToEdgeList(multiEulerGraph, euler1));
+        Tour eulerTour2 = new Tour(startNode2, arrayToEdgeList(multiEulerGraph, euler2));
+        Tour eulerTour3 = new Tour(startNode3, arrayToEdgeList(multiEulerGraph, euler3));
 
         assertTrue(EulerUtils.isEulerianTour(this.multiEulerGraph, eulerTour1));
         assertTrue(EulerUtils.isEulerianTour(this.multiEulerGraph, eulerTour2));
         assertTrue(EulerUtils.isEulerianTour(this.multiEulerGraph, eulerTour3));
-        assertTrue(EulerUtils.isEulerianTour(this.multiEulerGraph, eulerTour4));
+    }
+
+    /**
+     * ÄK3.2: tour is eulerian tour for graph -> true
+     */
+    @Test
+    void isEulerianTourTrueMultiGraphFirstAndLastEdgeWithSameNodes(){
+        /* edge case where first edge and second edge are between same nodes */
+        int[] eulerEdge = new int[] {1, 6, 5, 4, 13, 9, 7, 8, 3, 2, 14, 10, 11, 16, 12, 15};
+        Node startNode = multiEulerGraph.getNode("2");
+        Tour tour = new Tour(startNode, arrayToEdgeList(multiEulerGraph, eulerEdge));
+
+        assertTrue(EulerUtils.isEulerianTour(multiEulerGraph, tour));
     }
 
     private List<Edge> arrayToEdgeList(Graph graph, int[] array){
