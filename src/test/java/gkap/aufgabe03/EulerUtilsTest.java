@@ -14,20 +14,135 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EulerUtilsTest {
 
+    private Graph singleEulerGraph;
+    private Graph multiEulerGraph;
+
+    @BeforeEach
+    void setup() {
+        this.singleEulerGraph = getSingleGraph();
+        this.multiEulerGraph = getSingleGraph();
+        this.multiEulerGraph.addEdge("10", "2", "6");
+        this.multiEulerGraph.addEdge("11", "2", "3");
+        this.multiEulerGraph.addEdge("12", "1", "1");
+        this.multiEulerGraph.addEdge("13", "4", "4");
+        this.multiEulerGraph.addEdge("14", "2", "6");
+        this.multiEulerGraph.addEdge("15", "1", "2");
+        this.multiEulerGraph.addEdge("16", "1", "3");
+    }
+
+    private Graph getSingleGraph() {
+        Graph g = new MultiGraph("euler");
+        g.setStrict(false);
+        g.setAutoCreate(true);
+        g.addEdge("1", "1", "2");
+        g.addEdge("2", "2", "3");
+        g.addEdge("3", "3", "4");
+        g.addEdge("4", "4", "5");
+        g.addEdge("5", "5", "6");
+        g.addEdge("6", "6", "1");
+        g.addEdge("7", "2", "6");
+        g.addEdge("8", "2", "4");
+        g.addEdge("9", "4", "6");
+
+        return g;
+    }
+
     /*
-     * 2: generateEulerianGraph
+     * isEulerianGraph
+     * ÄK1: invalid input           -> Exception
+     * ÄK2: graph is eulerian       -> true
+     * ÄK3: graph is not eulerian   -> false
+     */
+
+    /**
+     * ÄK1: Invalid Input -> Exception
+     */
+    @Test
+    void isEulerianGraphFail() {
+        assertThrows(IllegalArgumentException.class, () -> EulerUtils.isEulerianGraph(null));
+    }
+
+    /**
+     * ÄK2: graph is eulerian -> true
+     */
+    @Test
+    void isEulerianGraphTrueWithLoop() {
+        Graph g = new MultiGraph("withLoop");
+        g.setStrict(false);
+        g.setAutoCreate(true);
+        g.addEdge("0", "4", "3");
+        g.addEdge("1", "3", "1");
+        g.addEdge("2", "1", "0");
+        g.addEdge("3", "0", "2");
+        g.addEdge("4", "2", "4");
+        g.addEdge("5", "4", "4");
+
+        assertTrue(EulerUtils.isEulerianGraph(g));
+    }
+
+    /**
+     * ÄK2: graph is eulerian -> true
+     */
+    @Test
+    void isEulerianGraphTrueWithMultiEdge() {
+        Graph g = new MultiGraph("withMulti");
+        g.setStrict(false);
+        g.setAutoCreate(true);
+        g.addEdge("1", "3", "1");
+        g.addEdge("2", "1", "4");
+        g.addEdge("3", "4", "0");
+        g.addEdge("4", "0", "4");
+        g.addEdge("5", "4", "2");
+        g.addEdge("6", "2", "3");
+
+        assertTrue(EulerUtils.isEulerianGraph(g));
+    }
+
+    /**
+     * ÄK3: graph is not eulerian -> false
+     */
+    @Test
+    void isEulerianGraphFalse() {
+        Graph g = new MultiGraph("unevenDegree");
+        g.setStrict(false);
+        g.setAutoCreate(true);
+        g.addEdge("1", "3", "1");
+        g.addEdge("2", "1", "4");
+        g.addEdge("3", "4", "0");
+        g.addEdge("4", "0", "4");
+        g.addEdge("5", "4", "2");
+        g.addEdge("6", "2", "3");
+        g.addEdge("7", "2", "3");
+
+        assertFalse(EulerUtils.isEulerianGraph(g));
+    }
+
+    /*
+     * generateEulerianGraph
      * ÄK1: nodes < 1       -> Exception
      * ÄK2: edges < nodes   -> Exception
      * ÄK3: name == null    -> Exception
      * ÄK4: valid input     -> eulerian graph
      */
 
+    private void testGenerateEulerianGraph(int n, int m) {
+        Graph g = EulerUtils.generateEulerianGraph("success", n, m);
 
-    private Graph singleEulerGraph;
-    private Graph multiEulerGraph;
+        assertEquals(n, g.getNodeCount());
+        assertEquals(m, g.getEdgeCount());
+        assertTrue(EulerUtils.isEulerianGraph(g));
+    }
+
+    @Test
+    void generateEulerianGraphSuccess() {
+        testGenerateEulerianGraph(5, 5);
+        testGenerateEulerianGraph(5, 6);
+        testGenerateEulerianGraph(5, 50);
+        testGenerateEulerianGraph(40, 500);
+    }
 
     /*
-     * 3: isEulerianTour
+     * isEulerianTour
      * ÄK1: input null      -> Exception
      * ÄK2: tour is not eulerian tour for graph -> false
      * ÄK3: tour is eulerian tour for graph     -> true
@@ -37,7 +152,7 @@ class EulerUtilsTest {
      * ÄK2.1: tour is not eulerian tour for graph -> false
      */
     @Test
-    void isEulerianTourFalseTourSizeTooSmall(){
+    void isEulerianTourFalseTourSizeTooSmall() {
         int[] notEulerian = new int[]{1, 2, 3, 4, 5};
         Tour notEulerianTour = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(singleEulerGraph, notEulerian));
 
@@ -48,7 +163,7 @@ class EulerUtilsTest {
      * ÄK2.2: tour is not eulerian tour for graph -> false
      */
     @Test
-    void isEulerianTourFalseStartAndEndDifferent(){
+    void isEulerianTourFalseStartAndEndDifferent() {
         int[] notEulerian = new int[]{1, 7, 9, 8, 2, 3, 4, 6, 5};
         Tour notEulerianTour = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(singleEulerGraph, notEulerian));
 
@@ -59,7 +174,7 @@ class EulerUtilsTest {
      * ÄK2.3: tour is not eulerian tour for graph -> false
      */
     @Test
-    void isEulerianTourFalseTourHasDuplicateEdges(){
+    void isEulerianTourFalseTourHasDuplicateEdges() {
         int[] notEulerian = new int[]{1, 7, 9, 8, 2, 2, 3, 4, 5};
         Tour notEulerianTour = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(singleEulerGraph, notEulerian));
 
@@ -70,7 +185,7 @@ class EulerUtilsTest {
      * ÄK2.4: tour is not eulerian tour for graph -> false
      */
     @Test
-    void isEulerianTourFalseEdgesNotSequential(){
+    void isEulerianTourFalseEdgesNotSequential() {
         int[] notEulerian1 = new int[]{7, 5, 4, 2, 3, 9, 6, 1, 8};
         int[] notEulerian2 = new int[]{6, 7, 9, 8, 5, 4, 3, 2, 1};
         Tour notEulerianTour1 = new Tour(singleEulerGraph.getNode("2"), arrayToEdgeList(singleEulerGraph, notEulerian1));
@@ -84,9 +199,9 @@ class EulerUtilsTest {
      * ÄK2.5: tour is not eulerian tour for graph -> false
      */
     @Test
-    void isEulerianTourFalseWrongEdges(){
+    void isEulerianTourFalseWrongEdges() {
         int[] wrong = new int[]{1, 8, 9, 7, 2, 3, 4, 5, 6};
-        Tour wrongTour = new Tour(singleEulerGraph.getNode("1"),  arrayToEdgeList(multiEulerGraph, wrong));
+        Tour wrongTour = new Tour(singleEulerGraph.getNode("1"), arrayToEdgeList(multiEulerGraph, wrong));
         assertFalse(EulerUtils.isEulerianTour(singleEulerGraph, wrongTour));
     }
 
@@ -94,7 +209,7 @@ class EulerUtilsTest {
      * ÄK3.1: tour is eulerian tour for graph -> true
      */
     @Test
-    void isEulerianTourTrueSingleGraph(){
+    void isEulerianTourTrueSingleGraph() {
         Node startNode1 = singleEulerGraph.getNode("1");
         Node startNode2 = singleEulerGraph.getNode("4");
         Node startNode3 = singleEulerGraph.getNode("2");
@@ -118,7 +233,7 @@ class EulerUtilsTest {
      * ÄK3.2: tour is eulerian tour for graph -> true
      */
     @Test
-    void isEulerianTourTrueMultiGraph(){
+    void isEulerianTourTrueMultiGraph() {
         Node startNode1 = multiEulerGraph.getNode("1");
         Node startNode2 = multiEulerGraph.getNode("6");
         Node startNode3 = multiEulerGraph.getNode("1");
@@ -139,47 +254,18 @@ class EulerUtilsTest {
      * ÄK3.2: tour is eulerian tour for graph -> true
      */
     @Test
-    void isEulerianTourTrueMultiGraphFirstAndLastEdgeWithSameNodes(){
+    void isEulerianTourTrueMultiGraphFirstAndLastEdgeWithSameNodes() {
         /* edge case where first edge and second edge are between same nodes */
-        int[] eulerEdge = new int[] {1, 6, 5, 4, 13, 9, 7, 8, 3, 2, 14, 10, 11, 16, 12, 15};
+        int[] eulerEdge = new int[]{1, 6, 5, 4, 13, 9, 7, 8, 3, 2, 14, 10, 11, 16, 12, 15};
         Node startNode = multiEulerGraph.getNode("2");
         Tour tour = new Tour(startNode, arrayToEdgeList(multiEulerGraph, eulerEdge));
 
         assertTrue(EulerUtils.isEulerianTour(multiEulerGraph, tour));
     }
 
-    private List<Edge> arrayToEdgeList(Graph graph, int[] array){
+    private List<Edge> arrayToEdgeList(Graph graph, int[] array) {
         return Arrays.stream(array).mapToObj(i -> (Edge) graph.getEdge(String.valueOf(i))).toList();
     }
 
-    @BeforeEach
-    void setup(){
-        this.singleEulerGraph = getSingleGraph();
-        this.multiEulerGraph = getSingleGraph();
-        this.multiEulerGraph.addEdge("10", "2", "6");
-        this.multiEulerGraph.addEdge("11", "2", "3");
-        this.multiEulerGraph.addEdge("12", "1", "1");
-        this.multiEulerGraph.addEdge("13", "4", "4");
-        this.multiEulerGraph.addEdge("14", "2", "6");
-        this.multiEulerGraph.addEdge("15", "1", "2");
-        this.multiEulerGraph.addEdge("16", "1", "3");
-    }
-
-    private Graph getSingleGraph(){
-        Graph g = new MultiGraph("euler");
-        g.setStrict(false);
-        g.setAutoCreate(true);
-        g.addEdge("1", "1", "2");
-        g.addEdge("2", "2", "3");
-        g.addEdge("3", "3", "4");
-        g.addEdge("4", "4", "5");
-        g.addEdge("5", "5", "6");
-        g.addEdge("6", "6", "1");
-        g.addEdge("7", "2", "6");
-        g.addEdge("8", "2", "4");
-        g.addEdge("9", "4", "6");
-
-        return g;
-    }
 
 }

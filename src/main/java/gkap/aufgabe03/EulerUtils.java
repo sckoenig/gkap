@@ -34,25 +34,26 @@ public class EulerUtils {
 
         Graph eulerGraph = new MultiGraph(name);
         Map<Integer, Node> positions = new HashMap<>();
-        List<Integer> p = IntStream.range(1, edges + 1).boxed().collect(Collectors.toList());
-        Collections.shuffle(p); //random k
+        List<Integer> possibleKs = IntStream.range(0, edges).boxed().collect(Collectors.toList());
+        Collections.shuffle(possibleKs); //random k
 
         /* create nodes and fill positions map, so that every node is present */
         int k;
         Node node = null;
-        for (int i = 1; i <= nodes; i++) {
+        for (int i = 0; i < nodes; i++) {
             node = eulerGraph.addNode(String.valueOf(i));
-            k = p.get(i);
+            k = possibleKs.get(i); // precond: edges >= nodes!
             positions.put(k, node);
         }
-        /* choose starting node. if pos(1) not assigned, choose last node created */
-        Node start = positions.get(1);
+
+        /* choose starting node. if pos(0) not assigned, choose last node created */
+        Node start = positions.get(0);
         if (start == null) start = node;
 
         /* build edges */
         Node current = start;
         Node neighbor;
-        for (int i = 2; i <= edges; i++) {
+        for (int i = 1; i < edges; i++) {
             /* choose neighbor at position i or random node if not assigned */
             neighbor = positions.containsKey(i) ? positions.get(i) : eulerGraph.getNode(RAND.nextInt(0, nodes));
             eulerGraph.addEdge(String.valueOf(i), current, neighbor);
@@ -70,7 +71,22 @@ public class EulerUtils {
      * @return true, is eulerian, false otherwise
      */
     public static boolean isEulerianGraph(Graph graph) {
-        return (graph.getNodeSet().stream().allMatch(node -> node.getDegree() % 2 == 0) && GraphUtils.isConnected(graph) && GraphUtils.isUndirected(graph));
+        if (graph == null) throw new IllegalArgumentException("Input must not be null!");
+        return graph.getNodeSet().stream().allMatch(EulerUtils::hasEvenDegree) && GraphUtils.isConnected(graph) && GraphUtils.isUndirected(graph);
+    }
+
+    /**
+     * Checks whether a node as an even degree.
+     * Note: needed, because GraphStream's node.getDegree() does not count loops twice.
+     * @param node node
+     * @return true, if degree is even
+     */
+    private static boolean hasEvenDegree(Node node){
+        int loops = 0;
+        for (Edge edge : node.getEdgeSet()){
+            if (edge.isLoop()) loops++;
+        }
+        return (node.getDegree()+loops) % 2 == 0;
     }
 
     /**
