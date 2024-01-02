@@ -133,6 +133,38 @@ class EulerUtilsTest {
         assertTrue(EulerUtils.isEulerianGraph(g));
     }
 
+    /**
+     * ÄK1: nodes < 1, assertThrows IllegalArgumentException
+     */
+    @Test
+    void generateEulerianGraphFailNodeCountBelowOne() {
+        int nodeCount = -1;
+        int edgeCount = 0;
+        assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph("failNodeCountBelowOne", nodeCount, edgeCount));
+    }
+
+    /**
+     * ÄK2: edges < nodes, assertThrows IllegalArgumentException
+     */
+    @Test
+    void generateEulerianGraphFailEdgeCountSmallerNodeCount() {
+        int nodeCount = 200;
+        int edgeCount = 199;
+        assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph("failEdgeCountSmallerNodeCount", nodeCount, edgeCount));
+    }
+
+    /**
+     * ÄK3: name not valid, assertThrows IllegalArgumentException
+     */
+    @Test
+    void generateEulerianGraphFailNoValidName() {
+        String emptyName = "";
+        String nullName = null;
+        assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph(emptyName, 15, 20));
+        assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph(nullName, 15, 20));
+    }
+
+
     @Test
     void generateEulerianGraphSuccess() {
         testGenerateEulerianGraph(5, 5);
