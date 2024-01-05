@@ -20,6 +20,7 @@ public class Hierholzer {
      * @return tour with starting node and edges
      */
     public Tour getEulerianTour() {
+        graph.getNodeSet().forEach(System.out::println);
         return new Tour(null, null); //TODO
     }
 
