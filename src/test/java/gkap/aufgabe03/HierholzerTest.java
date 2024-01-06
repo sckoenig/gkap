@@ -83,6 +83,7 @@ class HierholzerTest {
 
         Hierholzer hierholzer = new Hierholzer(graph);
         Tour hierholzerTour = hierholzer.getEulerianTour();
+        System.out.println(hierholzerTour);
 
         assertTrue(EulerUtils.isEulerianTour(graph,hierholzerTour));
     }
@@ -92,11 +93,12 @@ class HierholzerTest {
      */
     @Test
     void getEulerianTourSuccessEulG1() throws IOException {
-        Graph g1 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG1.grph", true);
+        Graph g1 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG1.grph", false);
         assertTrue(EulerUtils.isEulerianGraph(g1));
 
         Hierholzer hierholzer = new Hierholzer(g1);
         Tour hierholzerTour = hierholzer.getEulerianTour();
+        System.out.println(hierholzerTour);
         assertTrue(EulerUtils.isEulerianTour(g1,hierholzerTour));
     }
 
@@ -105,11 +107,12 @@ class HierholzerTest {
      */
     @Test
     void getEulerianTourSuccessEulG2() throws IOException {
-        Graph g2 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG2.grph", true);
+        Graph g2 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG2.grph", false);
         assertTrue(EulerUtils.isEulerianGraph(g2));
 
         Hierholzer hierholzer = new Hierholzer(g2);
         Tour hierholzerTour = hierholzer.getEulerianTour();
+        System.out.println(hierholzerTour);
         assertTrue(EulerUtils.isEulerianTour(g2,hierholzerTour));
     }
 

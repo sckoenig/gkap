@@ -110,7 +110,7 @@ public class EulerUtils {
         Edge currentEdge;
         for (int i = 0; i < tourSize; i++) {
             currentEdge = edges.get(i);
-            if (!graph.getEdgeSet().contains(currentEdge)) return false; //edge in graph
+           // if (!graph.getEdgeSet().contains(currentEdge)) return false; //edge in graph
             currentNode = currentEdge.getOpposite(currentNode);
             if (!sharingNode(currentEdge, edges.get((i+1)%tourSize), currentNode)) return false; //sequential
         }
