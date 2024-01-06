@@ -10,6 +10,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ class GraphFormatTests {
     private String getTestResourcePath() {
         Path resourceDirectory = Paths.get("src", "test", "resources");
         String absolutePath = resourceDirectory.toFile().getAbsolutePath();
-        return absolutePath + "\\";
+        return absolutePath + FileSystems.getDefault().getSeparator();
     }
 
     private String getTestResourcePathMac() {

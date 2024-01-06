@@ -7,6 +7,7 @@ import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 
 import java.io.*;
+import java.nio.file.FileSystems;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -225,7 +226,7 @@ public class GraphFormat {
         });
 
         /* write graph to file */
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filepath + "\\" + graphName + ".grph"))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(graphName + ".grph"))) {
             writer.write(stringBuilder.toString());
         }
     }

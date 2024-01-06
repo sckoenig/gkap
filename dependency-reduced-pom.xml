@@ -20,7 +20,7 @@
         <configuration>
           <transformers>
             <transformer>
-              <mainClass>gkap.aufgabe03.Measurement_TEST</mainClass>
+              <mainClass>gkap.aufgabe03.Main</mainClass>
             </transformer>
           </transformers>
         </configuration>
