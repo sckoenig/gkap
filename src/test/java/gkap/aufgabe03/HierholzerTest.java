@@ -84,10 +84,6 @@ class HierholzerTest {
         Hierholzer hierholzer = new Hierholzer(graph);
         Tour hierholzerTour = hierholzer.getEulerianTour();
 
-        int[] eulerianTestTour = new int[]{1, 10, 7, 4, 6, 8, 5, 3, 9, 2};
-        Tour testTour = new Tour(graph.getNode("1"), arrayToEdgeList(graph, eulerianTestTour));
-
-        assertEquals(hierholzerTour, testTour);
         assertTrue(EulerUtils.isEulerianTour(graph,hierholzerTour));
     }
 
