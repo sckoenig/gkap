@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -87,6 +88,7 @@ class HierholzerTest {
         Tour testTour = new Tour(graph.getNode("1"), arrayToEdgeList(graph, eulerianTestTour));
 
         assertEquals(hierholzerTour, testTour);
+        assertTrue(EulerUtils.isEulerianTour(graph,hierholzerTour));
     }
 
     /**
@@ -99,6 +101,7 @@ class HierholzerTest {
 
         Hierholzer hierholzer = new Hierholzer(g1);
         Tour hierholzerTour = hierholzer.getEulerianTour();
+        assertTrue(EulerUtils.isEulerianTour(g1,hierholzerTour));
     }
 
     /**
@@ -111,13 +114,14 @@ class HierholzerTest {
 
         Hierholzer hierholzer = new Hierholzer(g2);
         Tour hierholzerTour = hierholzer.getEulerianTour();
+        assertTrue(EulerUtils.isEulerianTour(g2,hierholzerTour));
     }
 
     /**
      * ÄK4.3 eulG3.grph graph -> False, not connected
      */
     @Test
-    void getEulerianTourSuccessEulG3() throws IOException {
+    void getEulerianTourFailEulG3() throws IOException {
         Graph g3 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG3.grph", true);
         assertFalse(EulerUtils.isEulerianGraph(g3));
     }
