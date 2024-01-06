@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -125,8 +126,24 @@ class HierholzerTest {
         assertFalse(EulerUtils.isEulerianGraph(g3));
     }
 
-    private List<Edge> arrayToEdgeList(Graph graph, int[] array) {
-        return Arrays.stream(array).mapToObj(i -> (Edge) graph.getEdge(String.valueOf(i))).toList();
-    }
 
+    @Test
+    void getEulerianTourRandomGraph(){
+        Random rand = new Random();
+        int n1 =  10000;
+        int m1 = 10000;
+        int n2 = 50000;
+        int m2 = 700000;
+        int n3 = rand.nextInt(1, 50000);
+        int m3 = rand.nextInt(n3, 700000);
+
+        Graph g1 = EulerUtils.generateEulerianGraph("g1", n1, m1);
+        Graph g2 = EulerUtils.generateEulerianGraph("g2", n2, m2);
+        Graph g3 = EulerUtils.generateEulerianGraph("g3", n3, m3);
+
+        assertTrue(EulerUtils.isEulerianTour(g1, new Hierholzer(g1).getEulerianTour()));
+        assertTrue(EulerUtils.isEulerianTour(g2, new Hierholzer(g2).getEulerianTour()));
+        assertTrue(EulerUtils.isEulerianTour(g3, new Hierholzer(g3).getEulerianTour()));
+
+    }
 }
