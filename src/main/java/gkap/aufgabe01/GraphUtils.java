@@ -35,7 +35,11 @@ public class GraphUtils {
         ConnectedComponents cc = new ConnectedComponents(); //Algorithm that computes connected components for a given graph
         cc.init(graph);
         cc.compute();
-        return cc.getConnectedComponentsCount() == 1;
+
+        boolean result = cc.getConnectedComponentsCount() == 1;
+        cc.terminate();
+
+        return result;
     }
 
     /**

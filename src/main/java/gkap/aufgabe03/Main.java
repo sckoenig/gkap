@@ -11,14 +11,21 @@ public class Main {
         long startTime;
         long endTime;
 
-        for (int i = 1; i < 20; i++) {
-            Graph g = EulerUtils.generateEulerianGraph("g", i*step, i*step*20);
+        for (int i = 1; i < 10; i++) {
+            Graph g = EulerUtils.generateEulerianGraph("g", i * step, i * step * 20);
+
+
+            startTime = System.currentTimeMillis();
+            Tour t2 = new HierholzerClone(g).getEulerianTour();
+            endTime = System.currentTimeMillis();
+
+            System.out.println("mit Clone: " + (endTime - startTime));
+
             startTime = System.currentTimeMillis();
             Tour t = new Hierholzer(g).getEulerianTour();
             endTime = System.currentTimeMillis();
 
-            System.out.println(EulerUtils.isEulerianTour(g, t));
-            System.out.println(endTime-startTime);
+            System.out.println("ohne Clone: " + (endTime - startTime));
 
         }
 
