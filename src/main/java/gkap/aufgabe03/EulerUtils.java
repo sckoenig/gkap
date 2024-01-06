@@ -78,15 +78,16 @@ public class EulerUtils {
     /**
      * Checks whether a node as an even degree.
      * Note: needed, because GraphStream's node.getDegree() does not count loops twice.
+     *
      * @param node node
      * @return true, if degree is even
      */
-    private static boolean hasEvenDegree(Node node){
+    private static boolean hasEvenDegree(Node node) {
         int loops = 0;
-        for (Edge edge : node.getEdgeSet()){
+        for (Edge edge : node.getEdgeSet()) {
             if (edge.isLoop()) loops++;
         }
-        return (node.getDegree()+loops) % 2 == 0;
+        return (node.getDegree() + loops) % 2 == 0;
     }
 
     /**
@@ -108,20 +109,29 @@ public class EulerUtils {
         /* check if edges are in graph and edges are sequential */
         Node currentNode = tour.startingNode();
         Edge currentEdge;
+        Edge edgeInGraph;
         for (int i = 0; i < tourSize; i++) {
             currentEdge = edges.get(i);
-           //if (!graph.getEdgeSet().contains(currentEdge)) return false; //edge in graph
+
+            edgeInGraph = graph.getEdge(currentEdge.getId());
+
+            //edge in graph
+            if (edgeInGraph == null) return false;
+            if (edgeInGraph.getSourceNode() != currentEdge.getSourceNode() || edgeInGraph.getTargetNode()!= currentEdge.getTargetNode()) return false;
+
+            //sequential
             currentNode = currentEdge.getOpposite(currentNode);
-            if (!sharingNode(currentEdge, edges.get((i+1)%tourSize), currentNode)) return false; //sequential
+            if (!sharingNode(currentEdge, edges.get((i + 1) % tourSize), currentNode)) return false;
         }
         return true;
     }
 
     /**
      * Checks if two edges share a specific node.
+     *
      * @param edge0 first edge
      * @param edge1 second edge
-     * @param node node to check
+     * @param node  node to check
      * @return true, if edges share the given node, false otherwise
      */
     private static boolean sharingNode(Edge edge0, Edge edge1, Node node) {
