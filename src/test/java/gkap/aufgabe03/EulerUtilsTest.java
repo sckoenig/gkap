@@ -164,13 +164,14 @@ class EulerUtilsTest {
         assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph(nullName, 15, 20));
     }
 
-
+    /**
+     * ÄK4: valid input
+     */
     @Test
     void generateEulerianGraphSuccess() {
-        testGenerateEulerianGraph(5, 5);
-        testGenerateEulerianGraph(5, 6);
-        testGenerateEulerianGraph(5, 50);
+        testGenerateEulerianGraph(30, 30);
         testGenerateEulerianGraph(40, 500);
+        testGenerateEulerianGraph(40, 100000);
     }
 
     /*
