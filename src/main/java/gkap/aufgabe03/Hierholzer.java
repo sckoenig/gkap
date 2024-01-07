@@ -13,10 +13,13 @@ public class Hierholzer {
 
     private final Graph graph;
     private List<Edge> eulerTour;
+    private final Map<Node, List<Edge>> nodeUnvisitedEdgesMap; // Track which edges per Node have not been visited
 
-    public Hierholzer(Graph graph) {
+    public Hierholzer (Graph graph) {
         if (!EulerUtils.isEulerianGraph(graph)) throw new IllegalArgumentException("Graph is not eulerian!");
+
         this.graph = graph;
+        this.nodeUnvisitedEdgesMap = new HashMap<>();
     }
 
     /**
@@ -26,7 +29,12 @@ public class Hierholzer {
      */
     public Tour getEulerianTour() {
 
-        /* build first cycle */
+        /* initialize unvisited Edges map */
+        for (Node node : graph.getNodeSet()) {
+            nodeUnvisitedEdgesMap.put(node, new LinkedList<>(node.getEdgeSet())); //LinkedList for efficient deletion
+        }
+
+        /* build first cycle that will later be euler tour */
         Node startNode = graph.getNode(0);
         this.eulerTour = buildCycle(startNode);
 
@@ -35,24 +43,21 @@ public class Hierholzer {
         Node currentCycleStart;
         int insertionIndex;
 
-        while (!graph.getEdgeSet().isEmpty()) {
+        while (eulerTour.size() != graph.getEdgeCount()) {
+            /* build a new cycle */
             currentCycleStart = findNewStartingNode();
             currentCycle = buildCycle(currentCycleStart);
 
+            /* insert new cycle at correct position */
             insertionIndex = findInsertPoint(currentCycleStart);
             eulerTour.addAll(insertionIndex, currentCycle);
         }
-
-        /* add Edges back into graph */
-        for (Edge edge : eulerTour) {
-            graph.addEdge(edge.getId(), edge.getSourceNode().getId(), edge.getTargetNode().getId(), edge.isDirected());
-        }
-
         return new Tour(startNode, eulerTour);
     }
 
     /**
      * Builds a cycle starting and ending on the given node.
+     *
      * @param node starting and ending node of the cycle
      * @return cycle as List of Edges
      */
@@ -62,8 +67,12 @@ public class Hierholzer {
         List<Edge> cycle = new ArrayList<>();
 
         do {
-            currentEdge = currentNode.getEdge(0);
-            cycle.add(graph.removeEdge(currentEdge)); // "ignore" visited edges
+            /* find next unvisited edge of starting node. Edge has to be deleted from source AND target node */
+            currentEdge = nodeUnvisitedEdgesMap.get(currentNode).remove(0);
+            nodeUnvisitedEdgesMap.get(currentEdge.getOpposite(currentNode)).remove(currentEdge);
+
+            /* add Edge to cycle and move on */
+            cycle.add(currentEdge);
             currentNode = currentEdge.getOpposite(currentNode);
         } while (currentNode != node);
 
@@ -72,13 +81,14 @@ public class Hierholzer {
 
     /**
      * Finds a valid starting node for another cycle (first node from eulerTour with degree > 0)
+     *
      * @return node
      */
     private Node findNewStartingNode() {
 
         for (Edge edge : eulerTour) {
-            if (edge.getSourceNode().getDegree() > 0) return edge.getSourceNode();
-            if (edge.getTargetNode().getDegree() > 0) return edge.getTargetNode();
+            if (!nodeUnvisitedEdgesMap.get(edge.getSourceNode()).isEmpty()) return edge.getSourceNode();
+            if (!nodeUnvisitedEdgesMap.get(edge.getTargetNode()).isEmpty()) return edge.getTargetNode();
         }
         /* at this point in the algorithm there MUST be a valid starting node, if none is found, something is wrong.*/
         throw new IllegalStateException("No starting Node was found.");

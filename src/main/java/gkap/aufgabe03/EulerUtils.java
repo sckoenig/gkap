@@ -109,15 +109,11 @@ public class EulerUtils {
         /* check if edges are in graph and edges are sequential */
         Node currentNode = tour.startingNode();
         Edge currentEdge;
-        Edge edgeInGraph;
         for (int i = 0; i < tourSize; i++) {
+
+            //edge in Graph
             currentEdge = edges.get(i);
-
-            edgeInGraph = graph.getEdge(currentEdge.getId());
-
-            //edge in graph
-            if (edgeInGraph == null) return false;
-            if (edgeInGraph.getSourceNode() != currentEdge.getSourceNode() || edgeInGraph.getTargetNode()!= currentEdge.getTargetNode()) return false;
+            if (!graph.getEdgeSet().contains(currentEdge)) return false;
 
             //sequential
             currentNode = currentEdge.getOpposite(currentNode);

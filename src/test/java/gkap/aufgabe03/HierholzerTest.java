@@ -30,7 +30,7 @@ class HierholzerTest {
      * ÄK1: not connected -> Exception
      */
     @Test
-    void getEulerianTourFailNotConnected(){
+    void getEulerianTourFailNotConnected() {
         Graph graph = new MultiGraph("unconnected");
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -48,7 +48,7 @@ class HierholzerTest {
      * ÄK3: node degrees uneven -> Exception
      */
     @Test
-    void getEulerianTourFailUnevenNodeDegrees(){
+    void getEulerianTourFailUnevenNodeDegrees() {
         Graph graph = new MultiGraph("unconnected");
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -84,9 +84,8 @@ class HierholzerTest {
 
         Hierholzer hierholzer = new Hierholzer(graph);
         Tour hierholzerTour = hierholzer.getEulerianTour();
-        System.out.println(hierholzerTour);
 
-        assertTrue(EulerUtils.isEulerianTour(graph,hierholzerTour));
+        assertTrue(EulerUtils.isEulerianTour(graph, hierholzerTour));
     }
 
     /**
@@ -99,8 +98,7 @@ class HierholzerTest {
 
         Hierholzer hierholzer = new Hierholzer(g1);
         Tour hierholzerTour = hierholzer.getEulerianTour();
-        System.out.println(hierholzerTour);
-        assertTrue(EulerUtils.isEulerianTour(g1,hierholzerTour));
+        assertTrue(EulerUtils.isEulerianTour(g1, hierholzerTour));
     }
 
     /**
@@ -113,8 +111,7 @@ class HierholzerTest {
 
         Hierholzer hierholzer = new Hierholzer(g2);
         Tour hierholzerTour = hierholzer.getEulerianTour();
-        System.out.println(hierholzerTour);
-        assertTrue(EulerUtils.isEulerianTour(g2,hierholzerTour));
+        assertTrue(EulerUtils.isEulerianTour(g2, hierholzerTour));
     }
 
     /**
@@ -126,11 +123,10 @@ class HierholzerTest {
         assertFalse(EulerUtils.isEulerianGraph(g3));
     }
 
-
     @Test
-    void getEulerianTourRandomGraph(){
+    void getEulerianTourRandomGraph() {
         Random rand = new Random();
-        int n1 =  10000;
+        int n1 = 10000;
         int m1 = 10000;
         int n2 = 50000;
         int m2 = 700000;
@@ -144,6 +140,5 @@ class HierholzerTest {
         assertTrue(EulerUtils.isEulerianTour(g1, new Hierholzer(g1).getEulerianTour()));
         assertTrue(EulerUtils.isEulerianTour(g2, new Hierholzer(g2).getEulerianTour()));
         assertTrue(EulerUtils.isEulerianTour(g3, new Hierholzer(g3).getEulerianTour()));
-
     }
 }
