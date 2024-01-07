@@ -39,23 +39,23 @@ public class EulerUtils {
 
         /* create nodes and fill positions map, so that every node is present */
         int k;
-        Node node = null;
+        Node node;
         for (int i = 0; i < nodes; i++) {
             node = eulerGraph.addNode(String.valueOf(i));
             k = possibleKs.get(i); // precond: edges >= nodes!
             positions.put(k, node);
         }
 
-        /* choose starting node. if pos(0) not assigned, choose last node created */
+        /* choose starting node. if pos(0) not assigned, choose random */
         Node start = positions.get(0);
-        if (start == null) start = node;
+        if (start == null) start = eulerGraph.getNode(RAND.nextInt(nodes));
 
         /* build edges */
         Node current = start;
         Node neighbor;
         for (int i = 1; i < edges; i++) {
             /* choose neighbor at position i or random node if not assigned */
-            neighbor = positions.containsKey(i) ? positions.get(i) : eulerGraph.getNode(RAND.nextInt(0, nodes));
+            neighbor = positions.containsKey(i) ? positions.get(i) : eulerGraph.getNode(RAND.nextInt(nodes));
             eulerGraph.addEdge(String.valueOf(i), current, neighbor);
             current = neighbor;
         }
@@ -78,15 +78,16 @@ public class EulerUtils {
     /**
      * Checks whether a node as an even degree.
      * Note: needed, because GraphStream's node.getDegree() does not count loops twice.
+     *
      * @param node node
      * @return true, if degree is even
      */
-    private static boolean hasEvenDegree(Node node){
+    private static boolean hasEvenDegree(Node node) {
         int loops = 0;
-        for (Edge edge : node.getEdgeSet()){
+        for (Edge edge : node.getEdgeSet()) {
             if (edge.isLoop()) loops++;
         }
-        return (node.getDegree()+loops) % 2 == 0;
+        return (node.getDegree() + loops) % 2 == 0;
     }
 
     /**
@@ -108,20 +109,26 @@ public class EulerUtils {
         /* check if edges are in graph and edges are sequential */
         Node currentNode = tour.startingNode();
         Edge currentEdge;
+        Edge edgeInGraph;
         for (int i = 0; i < tourSize; i++) {
+            //edge in Graph
             currentEdge = edges.get(i);
-            if (!graph.getEdgeSet().contains(currentEdge)) return false; //edge in graph
+            edgeInGraph = graph.getEdge(currentEdge.getId());
+            if (edgeInGraph != currentEdge) return false;
+
+            //sequential
             currentNode = currentEdge.getOpposite(currentNode);
-            if (!sharingNode(currentEdge, edges.get((i+1)%tourSize), currentNode)) return false; //sequential
+            if (!sharingNode(currentEdge, edges.get((i + 1) % tourSize), currentNode)) return false;
         }
         return true;
     }
 
     /**
      * Checks if two edges share a specific node.
+     *
      * @param edge0 first edge
      * @param edge1 second edge
-     * @param node node to check
+     * @param node  node to check
      * @return true, if edges share the given node, false otherwise
      */
     private static boolean sharingNode(Edge edge0, Edge edge1, Node node) {

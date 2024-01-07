@@ -1,16 +1,13 @@
 package gkap.aufgabe03;
 
 import gkap.aufgabe01.GraphFormat;
-import gkap.aufgabe01.GraphUtils;
-import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.junit.jupiter.api.Test;
 
-
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
+
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,7 +25,7 @@ class HierholzerTest {
      * ÄK1: not connected -> Exception
      */
     @Test
-    void getEulerianTourFailNotConnected(){
+    void getEulerianTourFailNotConnected() {
         Graph graph = new MultiGraph("unconnected");
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -43,11 +40,25 @@ class HierholzerTest {
     }
 
     /**
+     * ÄK2: directed graph input -> Exception
+     */
+    @Test
+    void getEulerianTourFailDirectedGraph() {
+        Graph graph = new MultiGraph("directed");
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "v1", "v2", true);
+        graph.addEdge("e2", "v1", "v3", false);
+
+        assertThrows(IllegalArgumentException.class, () -> new Hierholzer(graph));
+    }
+
+    /**
      * ÄK3: node degrees uneven -> Exception
      */
     @Test
-    void getEulerianTourFailUnevenNodeDegrees(){
-        Graph graph = new MultiGraph("unconnected");
+    void getEulerianTourFailUnevenNodeDegrees() {
+        Graph graph = new MultiGraph("uneven");
         graph.setStrict(false);
         graph.setAutoCreate(true);
         graph.addEdge("e1", "v1", "v2");
@@ -60,10 +71,10 @@ class HierholzerTest {
     }
 
     /**
-     * ÄK4.1 eulerian graph -> tour
+     * ÄK4.1 eulerian multigraph -> tour
      */
     @Test
-    void getEulerianTourSuccess() {
+    void getEulerianTourSuccessMultigraph() {
         Graph graph = new MultiGraph("successTour");
         graph.setStrict(false);
         graph.setAutoCreate(true);
@@ -83,47 +94,73 @@ class HierholzerTest {
         Hierholzer hierholzer = new Hierholzer(graph);
         Tour hierholzerTour = hierholzer.getEulerianTour();
 
-        int[] eulerianTestTour = new int[]{1, 10, 7, 4, 6, 8, 5, 3, 9, 2};
-        Tour testTour = new Tour(graph.getNode("1"), arrayToEdgeList(graph, eulerianTestTour));
-
-        assertEquals(hierholzerTour, testTour);
+        assertTrue(EulerUtils.isEulerianTour(graph, hierholzerTour));
     }
 
     /**
-     * ÄK4.2 eulG1.grph graph -> tour
+     * ÄK4.2 eulerian simple graph -> tour
      */
     @Test
-    void getEulerianTourSuccessEulG1() throws IOException {
+    void getEulerianTourSuccessSimpleGraph() throws IOException {
         Graph g1 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG1.grph", true);
         assertTrue(EulerUtils.isEulerianGraph(g1));
 
         Hierholzer hierholzer = new Hierholzer(g1);
         Tour hierholzerTour = hierholzer.getEulerianTour();
+        assertTrue(EulerUtils.isEulerianTour(g1, hierholzerTour));
     }
 
     /**
-     * ÄK4.3 eulG2.grph graph -> tour
+     * ÄK4 eulG1.grph graph -> tour
+     */
+    @Test
+    void getEulerianTourSuccessEulG1() throws IOException {
+        Graph g1 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG1.grph", false);
+        assertTrue(EulerUtils.isEulerianGraph(g1));
+
+        Hierholzer hierholzer = new Hierholzer(g1);
+        Tour hierholzerTour = hierholzer.getEulerianTour();
+        assertTrue(EulerUtils.isEulerianTour(g1, hierholzerTour));
+    }
+
+    /**
+     * ÄK4 eulG2.grph graph -> tour
      */
     @Test
     void getEulerianTourSuccessEulG2() throws IOException {
-        Graph g2 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG2.grph", true);
+        Graph g2 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG2.grph", false);
         assertTrue(EulerUtils.isEulerianGraph(g2));
 
         Hierholzer hierholzer = new Hierholzer(g2);
         Tour hierholzerTour = hierholzer.getEulerianTour();
+        assertTrue(EulerUtils.isEulerianTour(g2, hierholzerTour));
     }
 
     /**
-     * ÄK4.3 eulG3.grph graph -> False, not connected
+     * ÄK4 eulG3.grph graph -> False, not connected
      */
     @Test
-    void getEulerianTourSuccessEulG3() throws IOException {
+    void getEulerianTourFailEulG3() throws IOException {
         Graph g3 = GraphFormat.readFromFile("src/main/resources/EulerGraphen/eulG3.grph", true);
         assertFalse(EulerUtils.isEulerianGraph(g3));
     }
 
-    private List<Edge> arrayToEdgeList(Graph graph, int[] array) {
-        return Arrays.stream(array).mapToObj(i -> (Edge) graph.getEdge(String.valueOf(i))).toList();
-    }
+    @Test
+    void getEulerianTourRandomGraph() {
+        Random rand = new Random();
+        int n1 = 10000;
+        int m1 = 10000;
+        int n2 = 50000;
+        int m2 = 700000;
+        int n3 = rand.nextInt(1, 50000);
+        int m3 = rand.nextInt(n3, 700000);
 
+        Graph g1 = EulerUtils.generateEulerianGraph("g1", n1, m1);
+        Graph g2 = EulerUtils.generateEulerianGraph("g2", n2, m2);
+        Graph g3 = EulerUtils.generateEulerianGraph("g3", n3, m3);
+
+        assertTrue(EulerUtils.isEulerianTour(g1, new Hierholzer(g1).getEulerianTour()));
+        assertTrue(EulerUtils.isEulerianTour(g2, new Hierholzer(g2).getEulerianTour()));
+        assertTrue(EulerUtils.isEulerianTour(g3, new Hierholzer(g3).getEulerianTour()));
+    }
 }
