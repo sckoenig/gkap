@@ -12,10 +12,11 @@ import java.util.*;
 public class Hierholzer {
 
     private final Graph graph;
+    private Node startNode;
     private List<Edge> eulerTour;
     private final Map<Node, List<Edge>> nodeUnvisitedEdgesMap; // Track which edges per Node have not been visited
 
-    public Hierholzer (Graph graph) {
+    public Hierholzer(Graph graph) {
         if (!EulerUtils.isEulerianGraph(graph)) throw new IllegalArgumentException("Graph is not eulerian!");
 
         this.graph = graph;
@@ -35,7 +36,7 @@ public class Hierholzer {
         }
 
         /* build first cycle that will later be euler tour */
-        Node startNode = graph.getNode(0);
+        this.startNode = graph.getNode(0);
         this.eulerTour = buildCycle(startNode);
 
         /* build cycles and insert until no edges are left */
@@ -100,16 +101,19 @@ public class Hierholzer {
      * @return insertion point index in euler tour
      */
     private int findInsertPoint(Node startNode) {
-        Edge currentEdge;
+        /* insertion point:
+           k' = [a-f] [f-a] with startNode a
+           if k = v [a-b] [b-e] ... -> we know, node order must be: a-b-e, then v is insertpoint and we need index 0 (start)
+           if k = ... [a-b] v [a-e] ... -> we know, node order must be: b-a-e, then v is insertpoint and we need index i+1 */
 
+        if (startNode == this.startNode) return 0;
+
+        Edge currentEdge;
+        Edge nextEdge;
         for (int i = 0; i < eulerTour.size(); i++) {
             currentEdge = eulerTour.get(i);
-            if (currentEdge.getOpposite(startNode) != null && eulerTour.get((i + 1) % eulerTour.size()).getOpposite(startNode) == null)
-                return i;
-            if (currentEdge.getOpposite(startNode) != null) return i + 1;
-            // k' = [a-f] [f-a] with startNode a
-            // if k = ... v [a-b] [b-e] ... -> we know, node order must be: a-b-e, then v is insertpoint and we need index i
-            // if k = ... [a-b] v [a-e] ... -> we know, node order must be: b-a-e, then v is insertpoint and we need index i+1
+            nextEdge = eulerTour.get((i + 1) % eulerTour.size());
+            if (currentEdge.getOpposite(startNode) != null && nextEdge.getOpposite(startNode) != null) return i + 1;
         }
         return 0;
     }
