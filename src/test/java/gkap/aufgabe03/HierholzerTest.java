@@ -45,6 +45,25 @@ class HierholzerTest {
     }
 
     /**
+     * ÄK2: directed graph input -> Exception
+     */
+    @Test
+    void getEulerianTourFailDirectedGraph() {
+        Graph graph = new MultiGraph("directed");
+        graph.setStrict(false);
+        graph.setAutoCreate(true);
+        graph.addEdge("e1", "v1", "v2", true);
+        graph.addEdge("e2", "v1", "v3", true);
+        graph.addEdge("e3", "v2", "v3", true);
+        graph.addEdge("e4", "v1", "v2", true);
+        graph.addEdge("e5", "v4", "v5", true);
+        graph.addEdge("e6", "v5", "v4", true);
+
+        assertThrows(IllegalArgumentException.class, () -> new Hierholzer(graph));
+
+    }
+
+    /**
      * ÄK3: node degrees uneven -> Exception
      */
     @Test

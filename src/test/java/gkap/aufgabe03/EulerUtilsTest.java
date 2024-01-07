@@ -181,6 +181,26 @@ class EulerUtilsTest {
      */
 
     /**
+     * ÄK1 1.1: input graph is null -> Exception
+     */
+    @Test
+    void isEulerianTourFailGraphNull() {
+        Node startNode = singleEulerGraph.getNode("1");
+        int[] euler = new int[]{1, 8, 9, 7, 2, 3, 4, 5, 6};
+        Tour eulerTour = new Tour(startNode, arrayToEdgeList(singleEulerGraph, euler));
+
+        assertThrows(IllegalArgumentException.class, () ->EulerUtils.isEulerianTour(null, eulerTour));
+    }
+
+    /**
+     * ÄK1 1.1: input tour is null -> Exception
+     */
+    @Test
+    void isEulerianTourFailTourNull() {
+        assertThrows(IllegalArgumentException.class, () ->EulerUtils.isEulerianTour(singleEulerGraph, null));
+    }
+
+    /**
      * ÄK2.1: tour is not eulerian tour for graph -> false
      */
     @Test
