@@ -1,15 +1,9 @@
 package gkap.aufgabe03;
 
 import gkap.aufgabe01.GraphFormat;
-import gkap.aufgabe01.GraphUtils;
 import org.graphstream.graph.Graph;
-import org.graphstream.ui.swingViewer.GraphRenderer;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.file.FileSystems;
-import java.time.LocalDate;
 
 /**
  * Class for running measurements for the Hierholzer algorithm.
@@ -18,20 +12,26 @@ import java.time.LocalDate;
 public class Main {
 
     public static void main(String[] args) throws IOException {
-        if (args.length < 2) {
-            System.out.println("Please provide: [nodeCount] [edgeCount] as Integer");
+        // all runs on same graph, we need to first generate a graph and then write to file
+        if (args.length == 3 && args[0].equals("-gen")){
+            int nodeCount = Integer.parseInt(args[1]);
+            int edgeCount = Integer.parseInt(args[2]);
+            Graph graph = EulerUtils.generateEulerianGraph("euler", nodeCount, edgeCount);
+            GraphFormat.writeToFile(graph, "euler.grph");
+            return;
         }
-        int nodeCount = Integer.parseInt(args[0]);
-        int edgeCount = Integer.parseInt(args[1]);
-
-        run(nodeCount, edgeCount);
+        try {
+            Graph g = GraphFormat.readFromFile("euler.grph", false);
+            long start = System.currentTimeMillis();
+            run(g);
+            long end = System.currentTimeMillis();
+            System.out.println(end-start);
+        } catch (IOException e){
+            System.out.println("Create Graph first with -gen nodeCount edgeCount");
+        }
     }
-    public static void run(int n, int m) throws IOException {
-        Graph graph = EulerUtils.generateEulerianGraph("euler", n, m);
-        GraphFormat.writeToFile(graph, "euler.grph");
-        graph = GraphFormat.readFromFile("euler.grph", false);
 
-        Hierholzer h = new Hierholzer(graph);
-        Tour tour = h.getEulerianTour();
+    public static void run(Graph g){
+        new Hierholzer(g).getEulerianTour();
     }
 }
