@@ -23,7 +23,7 @@ public class Hierholzer {
     }
 
     /**
-     * Returns an eulerian tour for the graph as a list of edges.
+     * Returns an eulerian tour for the graph as a tour containing edge list and start node.
      *
      * @return tour with starting node and edges
      */
@@ -56,25 +56,24 @@ public class Hierholzer {
     }
 
     /**
-     * Builds a cycle starting and ending on the given node.
+     * Builds a cycle starting and ending on the given startEndNode.
      *
-     * @param node starting and ending node of the cycle
+     * @param startEndNode starting and ending startEndNode of the cycle
      * @return cycle as List of Edges
      */
-    private List<Edge> buildCycle(Node node) {
-        Node currentNode = node;
+    private List<Edge> buildCycle(Node startEndNode) {
+        Node currentNode = startEndNode;
         Edge currentEdge;
         List<Edge> cycle = new ArrayList<>();
 
         do {
-            /* find next unvisited edge of starting node. Edge has to be deleted from source AND target node */
-            currentEdge = nodeUnvisitedEdgesMap.get(currentNode).remove(0);
+            /* find next unvisited edge of starting startEndNode. Edge has to be deleted from source AND target startEndNode list */
+            currentEdge = nodeUnvisitedEdgesMap.get(currentNode).remove(0); // 0: choose "random" edge
             nodeUnvisitedEdgesMap.get(currentEdge.getOpposite(currentNode)).remove(currentEdge);
 
-            /* add Edge to cycle and move on */
             cycle.add(currentEdge);
             currentNode = currentEdge.getOpposite(currentNode);
-        } while (currentNode != node);
+        } while (currentNode != startEndNode);
 
         return cycle;
     }
