@@ -1,0 +1,14 @@
+Team,Graphtyp,Kantenanzahl,Rechner,Tool
+A_G03,Multigraph,4000000,Intel Core i7-8850H CPU @ 2.60GHz,Joularjx 2.8.1
+,Energieverbrauch
+Durchlauf,Joule,Millisekunden
+1,124.9586,2620
+2,119.5588,3524
+3,118.2019,3606
+4,122.9700,3030
+5,120.1628,3324
+6,114.4324,2909
+7,103.9810,3683
+8,129.9667,2902
+9,102.2479,3575
+10,124.1129,2976
