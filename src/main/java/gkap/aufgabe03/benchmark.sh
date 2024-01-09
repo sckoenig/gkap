@@ -8,11 +8,11 @@ rm -rf joularjx-result
 
 JAR=gkap.jar
 JOULAR_JAR=joularjx-2.8.1.jar
-POINTS=(100 1000 1000 1000 1000 10000 10000 10000 10000)
-EDGES=(3000 100000 400000 600000 800000 1000000 4000000 6000000 8000000)
+NODES=(100 1000 10000)
+EDGES=(3000 400000 1000000)
 
 # measuring for different graph sizes begins here
-for i in $(seq 0 ${#POINTS[@]});
+for i in $(seq 0 ${#NODES[@]});
 do
     # create csv_i with header
     RESULT=A_G03_$i.csv
@@ -23,7 +23,7 @@ do
 
     # create graph for node and edge count of  i
     rm euler.grph
-    java -jar $JAR -gen "${POINTS[$i]}" "${EDGES[$i]}"
+    java -jar $JAR -gen "${NODES[$i]}" "${EDGES[$i]}"
 
     # warm up
     for j in $(seq 1 3);
