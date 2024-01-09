@@ -76,11 +76,11 @@ public class EulerUtils {
     }
 
     /**
-     * Checks whether a node as an even degree.
-     * Note: needed, because GraphStream's node.getDegree() does not count loops twice.
+     * Checks whether a node has an even degree.
+     * Note: needed, because GraphStream's node.getDegree() counts loops only ONCE.
      *
      * @param node node
-     * @return true, if degree is even
+     * @return true, if degree is even, false otherwise
      */
     private static boolean hasEvenDegree(Node node) {
         int loops = 0;
@@ -95,7 +95,7 @@ public class EulerUtils {
      *
      * @param graph graph
      * @param tour  tour
-     * @return true, is the tour is an eulerian tour for the graph, false otherwise
+     * @return true, if the tour is an eulerian tour for the graph, false otherwise
      */
     public static boolean isEulerianTour(Graph graph, Tour tour) {
         if (graph == null || tour == null) throw new IllegalArgumentException("Input cannot be null.");

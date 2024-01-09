@@ -7,7 +7,7 @@ import java.io.IOException;
 
 /**
  * Class for running measurements for the Hierholzer algorithm.
- * See bash script for details.
+ * See bash script and documentation for details.
  */
 public class Main {
 

@@ -57,9 +57,9 @@ public class Hierholzer {
     }
 
     /**
-     * Builds a cycle starting and ending on the given startEndNode.
+     * Builds a cycle starting and ending on the given node.
      *
-     * @param startEndNode starting and ending startEndNode of the cycle
+     * @param startEndNode starting and ending node of the cycle
      * @return cycle as List of Edges
      */
     private List<Edge> buildCycle(Node startEndNode) {
@@ -68,7 +68,7 @@ public class Hierholzer {
         List<Edge> cycle = new ArrayList<>();
 
         do {
-            /* find next unvisited edge of starting startEndNode. Edge has to be deleted from source AND target startEndNode list */
+            /* find next unvisited edge of current node. Edge has to be deleted from source AND target node list */
             currentEdge = nodeUnvisitedEdgesMap.get(currentNode).remove(0); // 0: choose "random" edge
             nodeUnvisitedEdgesMap.get(currentEdge.getOpposite(currentNode)).remove(currentEdge);
 
