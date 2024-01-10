@@ -103,18 +103,19 @@ public class Hierholzer {
     private int findInsertPoint(Node startNode) {
         /* insertion point:
            k' = [a-f] [f-a] with startNode a
-           if k = v [a-b] [b-e] ... -> we know, node order must be: a-b-e, then v is insertpoint and we need index 0 (start)
-           if k = ... [a-b] v [a-e] ... -> we know, node order must be: b-a-e, then v is insertpoint and we need index i+1 */
+           1) k = v [a-b] [b-e] ... -> we know, node order must be: a-b-e, then v is insertpoint and we need index 0 (start)
+           2) k = ... [a-b] v [a-e] ... -> we know, node order must be: b-a-e, then v is insertpoint and we need index i+1 */
 
-        if (startNode == this.startNode) return 0;
-
-        Edge currentEdge;
-        Edge nextEdge;
-        for (int i = 0; i < eulerTour.size(); i++) {
-            currentEdge = eulerTour.get(i);
-            nextEdge = eulerTour.get((i + 1) % eulerTour.size());
-            if (currentEdge.getOpposite(startNode) != null && nextEdge.getOpposite(startNode) != null) return i + 1;
+        if (startNode != this.startNode){ //case 2)
+            int tourSize = eulerTour.size();
+            Edge currentEdge;
+            Edge nextEdge;
+            for (int i = 0; i < tourSize; i++) {
+                currentEdge = eulerTour.get(i);
+                nextEdge = eulerTour.get((i + 1) % tourSize);
+                if (currentEdge.getOpposite(startNode) != null && nextEdge.getOpposite(startNode) != null) return i + 1;
+            }
         }
-        return 0;
+        return 0; //case 1)
     }
 }

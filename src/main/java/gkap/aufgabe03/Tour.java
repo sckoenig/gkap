@@ -12,5 +12,4 @@ import java.util.List;
  * @param startingNode first Node of tour
  * @param edges        sequential List of visited edges
  */
-public record Tour(Node startingNode, List<Edge> edges) {
-}
+public record Tour(Node startingNode, List<Edge> edges) {}

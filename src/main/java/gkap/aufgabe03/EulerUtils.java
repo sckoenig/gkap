@@ -118,21 +118,8 @@ public class EulerUtils {
 
             //sequential
             currentNode = currentEdge.getOpposite(currentNode);
-            if (!sharingNode(currentEdge, edges.get((i + 1) % tourSize), currentNode)) return false;
+            if (edges.get((i + 1) % tourSize).getOpposite(currentNode) == null) return false;
         }
         return true;
     }
-
-    /**
-     * Checks if two edges share a specific node.
-     *
-     * @param edge0 first edge
-     * @param edge1 second edge
-     * @param node  node to check
-     * @return true, if edges share the given node, false otherwise
-     */
-    private static boolean sharingNode(Edge edge0, Edge edge1, Node node) {
-        return edge0.getOpposite(node) != null && edge1.getOpposite(node) != null;
-    }
-
 }

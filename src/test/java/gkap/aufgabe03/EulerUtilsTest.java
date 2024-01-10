@@ -159,9 +159,8 @@ class EulerUtilsTest {
     @Test
     void generateEulerianGraphFailNoValidName() {
         String emptyName = "";
-        String nullName = null;
         assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph(emptyName, 15, 20));
-        assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph(nullName, 15, 20));
+        assertThrows(IllegalArgumentException.class, ()-> EulerUtils.generateEulerianGraph(null, 15, 20));
     }
 
     /**

@@ -45,6 +45,7 @@ do
         echo "$j,$ENERGY_METHOD,$TIME_MEASUREMENT" >> "$RESULT"
 
         # remove csv file to avoid the grep filter finding multiple values
+        # note: copy would be better to retain all data
         rm "$ENERGY_CSV"
     done
 done
