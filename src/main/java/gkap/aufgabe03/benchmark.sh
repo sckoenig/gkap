@@ -6,7 +6,7 @@ METHOD_NAME=gkap.aufgabe03.Main.run
 # remove all old results
 rm -rf joularjx-result
 
-JAR=gkap.jar
+JAR=$1
 JOULAR_JAR=joularjx-2.8.1.jar
 NODES=(100 1000 10000)
 EDGES=(3000 400000 1000000)
